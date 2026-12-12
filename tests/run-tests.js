@@ -61,6 +61,13 @@ async function main() {
   let cookie;
 
   // ---------- pages ----------
+  test('desktop hero top-aligned; hero cta-row keeps both CTAs', async () => {
+    const css = await (await fetch(A + '/styles.css')).text();
+    assert.match(css, /@media\s*\(\s*min-width:\s*1081px\s*\)\s*\{[^@]*?\.hero-grid\s*\{[^}]*align-items:\s*start/);
+    const html = await (await fetch(A + '/')).text();
+    assert.match(html, /<div class="cta-row">\s*<a[^>]*>Book a free demo[\s\S]*?<\/a>\s*<a[^>]*>[\s\S]*?Try the live demo<\/a>\s*<\/div>/);
+  });
+
   test('GET / renders brand, live demo, prices, no empty contact links, valid JSON-LD', async () => {
     const res = await fetch(A + '/');
     assert.strictEqual(res.status, 200);
