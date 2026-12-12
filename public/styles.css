@@ -141,8 +141,10 @@ main:focus { outline: none; }
 .float small { display: block; font-size: 11.5px; font-weight: 500; color: var(--muted); }
 .float-ok { background: #ecfdf3; color: var(--green); }
 .float-time { background: var(--primary-50); color: var(--primary); }
-.f1 { top: 90px; left: -30px; }
-.f2 { bottom: 120px; right: -30px; }
+/* chips sit just above/below the screen, overlapping only the 12px bezel; the margin reserves their room */
+.f1 { top: -46px; left: -30px; }
+.f2 { bottom: -46px; right: -30px; }
+.phone { margin: 40px 0; }
 .demo-label { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: var(--muted); font-weight: 600; text-align: center; }
 
 /* cards */
@@ -371,7 +373,7 @@ details p { padding: 0 var(--s6) var(--s5); margin: 0; color: var(--muted); }
   .check .btn { width: 100%; }
   .final { padding: var(--s8) var(--s5); border-radius: var(--r-lg); }
   .f1, .f2 { display: none; }
-  .phone { width: 310px; }
+  .phone { width: 310px; margin: 0; }
   summary { padding: var(--s4) var(--s5); font-size: 16px; }
   details p { padding: 0 var(--s5) var(--s4); }
   .chip { max-width: none; width: 100%; }
