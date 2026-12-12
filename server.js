@@ -26,6 +26,19 @@ app.disable('x-powered-by');
 // Behind Render/Railway's proxy set TRUST_PROXY=1 so req.ip is the real client IP.
 if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
 
+// ---------- alternate hosts -> canonical domain ----------
+const CANONICAL_HOST = site.siteUrl ? new URL(site.siteUrl).hostname.toLowerCase() : '';
+const REDIRECT_HOSTS = new Set((site.redirectHosts || []).map((h) => String(h).toLowerCase()));
+const envOnrender = process.env.REDIRECT_ONRENDER_HOST;
+const REDIRECT_ONRENDER = envOnrender === undefined || envOnrender === '' ? site.redirectOnrenderHost === true : ['true', '1'].includes(envOnrender.toLowerCase());
+app.use((req, res, next) => {
+  if (!CANONICAL_HOST || req.path === '/health' || (req.method !== 'GET' && req.method !== 'HEAD')) return next();
+  const host = String(req.hostname || '').toLowerCase();
+  if (host === CANONICAL_HOST) return next();
+  if (REDIRECT_HOSTS.has(host) || (REDIRECT_ONRENDER && host.endsWith('.onrender.com'))) return res.redirect(301, site.siteUrl + req.originalUrl);
+  next();
+});
+
 // ---------- security + cache headers ----------
 app.use((req, res, next) => {
   res.set({

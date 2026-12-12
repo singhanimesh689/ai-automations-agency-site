@@ -7,7 +7,9 @@
   "copyrightYear": 2026,
   "city": "Bangalore",
   "tagline": "AI automation and integration for growing businesses in Bangalore.",
-  "siteUrl": "",
+  "siteUrl": "https://sanyukti.com",
+  "redirectHosts": ["www.sanyukti.com", "sanyukti.in", "www.sanyukti.in"],
+  "redirectOnrenderHost": false,
   "metaDescription": "AI automation and integration for growing businesses in Bangalore: workflow automation, AI chatbots and WhatsApp automation, websites, custom software, Google Business Profile help and simple management software. Chatbots reply 24/7 in English, Hindi, Hinglish and Kannada.",
   "contact": {
     "phone": "",

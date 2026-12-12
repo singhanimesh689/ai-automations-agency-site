@@ -3,6 +3,7 @@ const assert = require('assert');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 
@@ -52,12 +53,21 @@ async function main() {
   alt.shortName = 'Zebra';
   alt.about = alt.about.map((p) => p.replaceAll('Sanyukti', alt.brandName));
   alt.contact = { phone: '+91 98765 00000', whatsapp: '+91 98765 00000', email: 'owner@example.test' };
+  alt.siteUrl = ''; // no site URL at all: no canonical/og tags and no host redirects
   fs.writeFileSync(altConfigFile, JSON.stringify(alt));
 
   const a = await startServer({ ADMIN_PASSWORD: PASSWORD, ENQUIRIES_FILE: path.join(TMP, 'a.json'), SITE_URL: 'https://example.test/' });
   const b = await startServer({ ENQUIRIES_FILE: path.join(TMP, 'b.json'), SITE_CONFIG_FILE: altConfigFile });
+  const c = await startServer({ ENQUIRIES_FILE: path.join(TMP, 'c.json'), REDIRECT_ONRENDER_HOST: 'true' });
   const A = a.base;
   const B = b.base;
+  const C = c.base;
+  // fetch() forbids setting Host, so use node:http for host-based requests.
+  const hostReq = (base, url, host, { method = 'GET', headers = {}, body } = {}) => new Promise((resolve, reject) => {
+    const req = http.request(base + url, { method, headers: { ...headers, Host: host } }, (res) => { res.resume(); res.on('end', () => resolve(res)); });
+    req.on('error', reject);
+    req.end(body);
+  });
   const stored = () => (fs.existsSync(path.join(TMP, 'a.json')) ? JSON.parse(fs.readFileSync(path.join(TMP, 'a.json'), 'utf8')) : []);
   let cookie;
 
@@ -82,8 +92,11 @@ async function main() {
     for (const p of ['₹3,000', '₹1,000', '₹5,000', '₹2,000', '₹7,000', '₹3,000', '₹12,000', '₹22,000', '₹30,000']) assert.ok(html.includes(p), p);
     assert.ok(!/href="(tel:|mailto:|https:\/\/wa\.me\/)"/.test(html), 'empty contact link');
     assert.ok(!/tel:|mailto:|wa\.me/.test(html), 'contact links shown although config is empty');
-    assert.ok(html.includes('<link rel="canonical" href="https://example.test/">'));
-    assert.ok(html.includes('<meta property="og:image" content="https://example.test/img/og-image.png">'));
+    // Server A has SITE_URL=https://example.test/, but config siteUrl wins.
+    assert.ok(html.includes('<link rel="canonical" href="https://sanyukti.com/">'));
+    assert.ok(html.includes('<meta property="og:url" content="https://sanyukti.com/">'));
+    assert.ok(html.includes('<meta property="og:image" content="https://sanyukti.com/img/og-image.png">'));
+    assert.ok(!html.includes('example.test'), 'SITE_URL env must not override config siteUrl');
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     assert.strictEqual(blocks.length, 2);
     assert.ok(blocks.some((d) => d['@type'] === 'FAQPage' && d.mainEntity.length >= 10));
@@ -219,7 +232,7 @@ async function main() {
     const css = await (await fetch(A + '/styles.css')).text();
     for (const s of [html, css]) assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(s), 'Google Fonts reference');
     assert.ok(!/url\(\s*["']?https?:/i.test(css), 'external url() in CSS');
-    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'example.test']);
+    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'sanyukti.com']);
     for (const m of html.matchAll(/\b(?:src|href)="(https?:\/\/[^"]+)"/g)) assert.ok(ALLOWED_HOSTS.has(new URL(m[1]).host), m[1]);
     for (const f of ['latin', 'latin-ext']) {
       const res = await fetch(`${A}/fonts/plus-jakarta-sans-${f}.woff2`);
@@ -242,7 +255,8 @@ async function main() {
     const sm = await fetch(A + '/sitemap.xml');
     assert.strictEqual(sm.status, 200);
     const smText = await sm.text();
-    assert.ok(smText.includes('<loc>https://example.test/</loc>') && smText.includes('<loc>https://example.test/privacy</loc>'));
+    assert.ok(smText.includes('<loc>https://sanyukti.com/</loc>') && smText.includes('<loc>https://sanyukti.com/privacy</loc>'));
+    assert.match(robots, /^Sitemap: https:\/\/sanyukti\.com\/sitemap\.xml$/m);
     const smB = await (await fetch(B + '/sitemap.xml')).text();
     assert.ok(smB.includes('<urlset') && !smB.includes('<loc>'));
     assert.deepStrictEqual(await (await fetch(A + '/health')).json(), { ok: true, storage: 'file' });
@@ -250,6 +264,42 @@ async function main() {
     assert.strictEqual(nf.status, 404);
     const css = await fetch(A + '/styles.css');
     assert.match(css.headers.get('cache-control'), /max-age=86400/);
+  });
+
+  // ---------- host redirects ----------
+  test('alternate hosts 301 to https://sanyukti.com with same path and query (GET and HEAD)', async () => {
+    for (const host of ['www.sanyukti.com', 'sanyukti.in', 'www.sanyukti.in', 'WWW.Sanyukti.IN:443']) {
+      for (const method of ['GET', 'HEAD']) {
+        const res = await hostReq(A, '/privacy?x=1&y=two', host, { method });
+        assert.strictEqual(res.statusCode, 301, `${method} ${host}`);
+        assert.strictEqual(res.headers.location, 'https://sanyukti.com/privacy?x=1&y=two', `${method} ${host}`);
+      }
+    }
+    const admin = await hostReq(A, '/admin', 'www.sanyukti.com');
+    assert.strictEqual(admin.statusCode, 301);
+    assert.strictEqual(admin.headers.location, 'https://sanyukti.com/admin');
+  });
+
+  test('canonical host, localhost, unknown hosts, /health and POST are not redirected', async () => {
+    for (const host of ['sanyukti.com', 'localhost', '127.0.0.1', 'other.example']) assert.strictEqual((await hostReq(A, '/', host)).statusCode, 200, host);
+    for (const host of ['www.sanyukti.com', 'sanyukti.in', 'foo.onrender.com']) assert.strictEqual((await hostReq(C, '/health', host)).statusCode, 200, host);
+    const body = JSON.stringify(enquiry({ name: 'Alt Host Post' }));
+    const res = await hostReq(A, '/api/enquiries', 'www.sanyukti.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'X-Forwarded-For': freshIp() }, body });
+    assert.strictEqual(res.statusCode, 200);
+    assert.ok(stored().some((e) => e.name === 'Alt Host Post'));
+  });
+
+  test('onrender host: not redirected by default, 301 when REDIRECT_ONRENDER_HOST=true', async () => {
+    const host = 'sanyukti-site.onrender.com';
+    for (const url of ['/', '/admin', '/api/admin/status']) assert.strictEqual((await hostReq(A, url, host)).statusCode, 200, url);
+    const res = await hostReq(C, '/?sent=1', host);
+    assert.strictEqual(res.statusCode, 301);
+    assert.strictEqual(res.headers.location, 'https://sanyukti.com/?sent=1');
+    assert.strictEqual((await hostReq(C, '/', 'sanyukti.com')).statusCode, 200);
+  });
+
+  test('no site URL: alternate hosts are not redirected', async () => {
+    assert.strictEqual((await hostReq(B, '/', 'www.sanyukti.com')).statusCode, 200);
   });
 
   // ---------- enquiries ----------
