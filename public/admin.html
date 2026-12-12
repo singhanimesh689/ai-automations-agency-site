@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Enquiries - Admin</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner"><span class="brand" id="brand">Admin</span></div>
+  </header>
+  <main class="container admin" id="main">
+    <section class="card narrow" id="locked-view" hidden>
+      <h1>Admin is locked</h1>
+      <p>Admin is locked: ADMIN_PASSWORD is not set on the server.</p>
+    </section>
+
+    <section class="card narrow" id="login-view" hidden>
+      <h1>Admin login</h1>
+      <form id="login-form" class="form">
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <p class="error" id="login-error" role="alert"></p>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section id="list-view" hidden>
+      <div class="toolbar">
+        <h1>Enquiries</h1>
+        <button class="btn btn-ghost btn-sm" id="refresh" type="button">Refresh</button>
+        <a class="btn btn-ghost btn-sm" href="/api/admin/enquiries.csv" download>Download CSV</a>
+        <button class="btn btn-ghost btn-sm" id="logout" type="button">Log out</button>
+      </div>
+      <p class="banner err" id="storage-banner" hidden>Free hosting wipes data on restart - set MONGODB_URI to keep enquiries.</p>
+      <div class="counts" id="counts"></div>
+      <div id="list" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+{
+  "brandName": "Animesh Singh – AI Automations",
+  "shortName": "Animesh Singh",
+  "founderName": "Animesh Singh",
+  "city": "Bangalore",
+  "tagline": "AI chatbots and automations for gyms, clinics and coaching centres in Bangalore.",
+  "siteUrl": "",
+  "metaDescription": "AI chatbots and WhatsApp automation for small businesses in Bangalore: gyms, clinics and coaching centres. Instant replies on your website and WhatsApp, 24/7, in English, Hindi, Hinglish and Kannada.",
+  "contact": {
+    "phone": "",
+    "whatsapp": "",
+    "email": ""
+  },
+  "demo": {
+    "name": "IronPulse Fitness",
+    "webUrl": "https://ironpulse-gym-demo.onrender.com",
+    "whatsappUrl": "https://ironpulse-gym-demo.onrender.com/whatsapp-demo"
+  },
+  "languages": ["English", "Hindi", "Hinglish", "Kannada"],
+  "problems": [
+    { "icon": "moon", "title": "Missed enquiries", "pain": "Messages that come in late at night or in your busy hours go unanswered.", "fix": "The bot replies in seconds, any time, and saves the person's details for you." },
+    { "icon": "calendar", "title": "No-shows", "pain": "People book a trial or appointment and then forget.", "fix": "Friendly reminders go out on WhatsApp before the visit." },
+    { "icon": "refresh", "title": "Lapsed renewals", "pain": "Memberships and courses run out and nobody follows up.", "fix": "Renewal and win-back messages go out on time, automatically." },
+    { "icon": "rupee", "title": "Chasing payments", "pain": "You spend hours reminding people about fees.", "fix": "Polite fee reminders go out with a payment link." },
+    { "icon": "star", "title": "Few Google reviews", "pain": "Happy customers rarely think to leave a review.", "fix": "A short review request goes out at the right moment." },
+    { "icon": "chat", "title": "Unanswered Instagram DMs", "pain": "DMs pile up and people move on.", "fix": "Instant auto-replies answer common questions and collect contact details." }
+  ],
+  "steps": [
+    { "title": "Free 20-minute chat", "text": "We talk about your business, your customers and the questions you get every day." },
+    { "title": "I set up your bot", "text": "I add your prices, timings and FAQs, so it answers the way you would." },
+    { "title": "It goes live", "text": "On your website and/or WhatsApp. Enquiries and bookings land on your simple owner page." },
+    { "title": "You stay in control", "text": "You review, I tweak. When the bot is unsure, it hands over to you." }
+  ],
+  "stepsNote": "You can try it with your own details before you pay.",
+  "niches": [
+    {
+      "id": "gyms",
+      "name": "Gyms",
+      "solutions": [
+        "Free-trial booking",
+        "Class booking",
+        "Diet and workout FAQ bot",
+        "Personal-training offers to active members",
+        "Renewal reminders"
+      ],
+      "note": ""
+    },
+    {
+      "id": "clinics",
+      "name": "Clinics",
+      "solutions": [
+        "Appointment booking and reminders",
+        "Patient recall (\"your 6-month check-up is due\")",
+        "Sending reports and prescriptions on WhatsApp",
+        "Pre-visit intake forms"
+      ],
+      "note": "The bot only shares opening hours, fees and booking details. It never gives medical advice."
+    },
+    {
+      "id": "coaching",
+      "name": "Coaching centres",
+      "solutions": [
+        "Admission enquiries",
+        "Demo-class booking",
+        "Fee reminders with a payment link",
+        "Parent updates (attendance and test scores)",
+        "A doubt-solving bot trained on your own notes (premium add-on)"
+      ],
+      "note": ""
+    }
+  ],
+  "addOns": {
+    "title": "Add-ons",
+    "summary": "Add-ons from ₹500/month.",
+    "items": [
+      { "name": "Appointment and trial reminders", "price": "" },
+      { "name": "Renewal and win-back messages", "price": "" },
+      { "name": "Fee reminders with a payment link", "price": "" },
+      { "name": "Google review requests", "price": "" },
+      { "name": "Instagram DM auto-replies", "price": "" },
+      { "name": "Missed-call auto-reply", "price": "₹1,500 setup + ₹500/month" }
+    ]
+  },
+  "tiers": [
+    {
+      "name": "Website Bot",
+      "badge": "",
+      "setup": 3000,
+      "monthly": 1000,
+      "conversations": 1000,
+      "buyOutright": 12000,
+      "includes": [
+        "Chat bot on your website",
+        "Owner page with all your enquiries",
+        "English, Hindi, Hinglish and Kannada",
+        "Set up with your prices, timings and FAQs",
+        "Support and small tweaks on WhatsApp or phone"
+      ]
+    },
+    {
+      "name": "WhatsApp + Website Lead Bot",
+      "badge": "Good starting point",
+      "setup": 5000,
+      "monthly": 2000,
+      "conversations": 2500,
+      "buyOutright": 22000,
+      "includes": [
+        "Everything in Website Bot",
+        "WhatsApp bot on your business number",
+        "Bookings and enquiries saved to your owner page",
+        "English, Hindi, Hinglish and Kannada",
+        "Support and small tweaks on WhatsApp or phone"
+      ]
+    },
+    {
+      "name": "Growth",
+      "badge": "",
+      "setup": 7000,
+      "monthly": 3000,
+      "conversations": 5000,
+      "buyOutright": 30000,
+      "includes": [
+        "Everything in WhatsApp + Website Lead Bot",
+        "Higher monthly conversation limit",
+        "Owner page with all your enquiries",
+        "English, Hindi, Hinglish and Kannada",
+        "Regular reviews to improve the bot"
+      ]
+    }
+  ],
+  "pricingNotes": [
+    "3-month minimum. Annual plan = 10 months' price (2 months free).",
+    "Fair-use conversation limits per month; ask about more.",
+    "WhatsApp Business API provider message charges, if any, are paid by you at actual cost.",
+    "Add-ons from ₹500/month."
+  ],
+  "gstNote": "Prices in Indian rupees. GST, if applicable, is extra.",
+  "foundingOffer": {
+    "title": "Founding client offer",
+    "label": "Limited to the first few clients",
+    "text": "I'm taking on my first few clients and offering pilot pricing: ₹10,000–15,000 one-time for the first 2–3 clients, in return for honest feedback and, only if you are happy, permission to say you're a client."
+  },
+  "about": [
+    "I'm Animesh Singh, a developer based in Bangalore. I build AI chatbots and automations for small businesses using Node.js, Express, React and MongoDB.",
+    "I'm starting out, so the first few clients get founding prices and my full attention. You deal with me directly, from the first chat to every tweak after launch."
+  ],
+  "faq": [
+    { "q": "Do I need a technical person?", "a": "No. I set everything up and look after it. You just tell me about your business and check your owner page." },
+    { "q": "What if the bot doesn't know the answer?", "a": "It says so honestly, asks for the customer's phone number and hands over to you. The enquiry shows up on your owner page so you can call back." },
+    { "q": "Which languages does it speak?", "a": "English, Hindi, Hinglish and Kannada. It replies in the language the customer writes in." },
+    { "q": "Do customers need to install anything?", "a": "No. They chat on your website or on WhatsApp, which they already use." },
+    { "q": "How long does set-up take?", "a": "I aim for about a week once I have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps." },
+    { "q": "What does WhatsApp need?", "a": "A WhatsApp Business number and Meta's approval steps. I guide you through them." },
+    { "q": "Is my customers' data safe?", "a": "Enquiries are stored only so you can see and answer them. They are never sold. The bot runs on trusted cloud services." },
+    { "q": "Can I cancel?", "a": "Yes. There is a 3-month minimum, then it is month to month." },
+    { "q": "Are the AI replies always correct?", "a": "The bot answers only from the information you give it, and hands over to you when it is unsure. You see every enquiry it saves, and I tweak it when something needs fixing. It never gives medical advice." },
+    { "q": "Do you work outside Bangalore?", "a": "Mainly Bangalore, where I can meet in person. Video calls and remote set-up work fine too." }
+  ],
+  "privacyLastUpdated": "12 December 2026"
+}
