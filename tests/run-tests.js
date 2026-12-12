@@ -42,7 +42,7 @@ const enquiry = (o = {}) => ({ name: 'Test Owner', businessName: 'Test Gym', bus
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
-const FORBIDDEN = [/testimonial/i, /trusted by/i, /clients served/i, /5-star/i, /★/, /years of experience/i, /case stud/i, /most popular/i, /aggregateRating/i];
+const FORBIDDEN = [/testimonial/i, /trusted by/i, /clients served/i, /5-star/i, /★/, /years of experience/i, /case stud/i, /most popular/i, /aggregateRating/i, /guarantee/i, /money[- ]back/i, /risk[- ]free/i];
 
 async function main() {
   const altConfigFile = path.join(TMP, 'alt-site.json');
@@ -81,6 +81,16 @@ async function main() {
     assert.ok(!/"(aggregateRating|review)"\s*:/.test(JSON.stringify(blocks)));
     for (const m of html.matchAll(/<img [^>]*>/g)) assert.match(m[0], /alt="[^"]+".*width="\d+".*height="\d+"|width="\d+" height="\d+" alt="[^"]+"/, m[0]);
     assert.match(html, /name="formTs" value="\d{13}"/);
+  });
+
+  test('v2 sections render: why me, more services, also for, service checkboxes, new types', async () => {
+    const html = await (await fetch(A + '/')).text();
+    for (const t of ['Why work with me', 'More services', 'Coming soon', 'Also for', 'Free missed-enquiry check', 'Ask for a quote', 'Book a free check', 'href="/#services"', 'PG hostels', 'Real estate agents']) assert.ok(html.includes(t), t);
+    assert.match(html, /<fieldset[^>]*>\s*<legend>What do you need\?/);
+    assert.strictEqual((html.match(/type="checkbox" name="services"/g) || []).length, 10);
+    for (const t of ['Salon', 'Restaurant', 'Real estate', 'CA firm', 'PG hostel', 'Gym', 'Other']) assert.ok(html.includes(`<option value="${t}">`), t);
+    assert.match(html, /meta name="description" content="[^"]*Google Business Profile[^"]*management software/);
+    assert.match(await (await fetch(A + '/privacy')).text(), /what you need/);
   });
 
   test('forbidden claims are absent from rendered pages', async () => {
@@ -227,6 +237,51 @@ async function main() {
     assert.ok((await res.json()).error);
   });
 
+  test('v3: featured AI integration card and new why point render', async () => {
+    const html = await (await fetch(A + '/')).text();
+    for (const t of ['AI integration for your business', 'from ₹2,000', 'Workflow audit', 'Monthly support', 'Ask about AI integration', 'I learn how you work', 'A DIY tool can&#39;t.']) assert.ok(html.includes(t), t);
+    assert.ok(html.indexOf('class="card featured"') < html.indexOf('class="service-group"'), 'featured card sits above the service groups');
+    assert.match(html, /<a class="btn btn-primary" href="#book">Ask about AI integration<\/a>/);
+  });
+
+  test('v3: AI integration form option accepted and saved', async () => {
+    const res = await postJson(A, '/api/enquiries', enquiry({ name: 'Svc AI', services: ['AI integration for your business'] }));
+    assert.strictEqual(res.status, 200);
+    assert.deepStrictEqual(stored().find((e) => e.name === 'Svc AI').services, ['AI integration for your business']);
+  });
+
+  test('services: array, single string, dedupe, missing ok, invalid 400, new types', async () => {
+    let res = await postJson(A, '/api/enquiries', enquiry({ name: 'Svc Multi', services: ['Local ads', 'Website or landing page', 'Local ads'] }));
+    assert.strictEqual(res.status, 200);
+    assert.deepStrictEqual(stored().find((e) => e.name === 'Svc Multi').services, ['Local ads', 'Website or landing page']);
+    res = await postJson(A, '/api/enquiries', enquiry({ name: 'Svc Single', services: 'Free missed-enquiry check' }));
+    assert.strictEqual(res.status, 200);
+    assert.deepStrictEqual(stored().find((e) => e.name === 'Svc Single').services, ['Free missed-enquiry check']);
+    assert.deepStrictEqual(stored().find((e) => e.name === 'Priya').services, []);
+    for (const bad of [['Local ads', 'Hacking'], 'Hacking', [{ x: 1 }], Array(21).fill('Local ads')]) {
+      res = await postJson(A, '/api/enquiries', enquiry({ services: bad }));
+      assert.strictEqual(res.status, 400, JSON.stringify(bad).slice(0, 40));
+      assert.ok((await res.json()).errors.services);
+    }
+    for (const t of ['Salon', 'Restaurant', 'Real estate', 'CA firm', 'PG hostel']) {
+      res = await postJson(A, '/api/enquiries', enquiry({ name: 'Type ' + t, businessType: t }));
+      assert.strictEqual(res.status, 200, t);
+    }
+    assert.strictEqual(stored().find((e) => e.name === 'Type CA firm').businessType, 'CA firm');
+  });
+
+  test('urlencoded repeated services fields are saved as an array', async () => {
+    const p = new URLSearchParams(enquiry({ name: 'Form Svc' }));
+    p.append('services', 'Local ads');
+    p.append('services', 'Management software');
+    const res = await fetch(A + '/api/enquiries', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Forwarded-For': freshIp() }, body: p.toString() });
+    assert.strictEqual(res.status, 303);
+    assert.deepStrictEqual(stored().find((e) => e.name === 'Form Svc').services, ['Local ads', 'Management software']);
+    const bad = new URLSearchParams(enquiry({ name: 'Form Bad Svc', services: 'Nope' }));
+    const r2 = await fetch(A + '/api/enquiries', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Forwarded-For': freshIp() }, body: bad.toString() });
+    assert.strictEqual(r2.headers.get('location'), '/?sent=error#book');
+  });
+
   // ---------- admin ----------
   test('admin endpoints 401 without cookie', async () => {
     assert.strictEqual((await fetch(A + '/api/admin/enquiries')).status, 401);
@@ -274,6 +329,21 @@ async function main() {
     assert.ok(csv.includes(`"'+cmd"`));
     assert.ok(csv.includes(`"'@SUM(A1)"`));
     assert.ok(!/(^|,)"[=+\-@]/m.test(csv));
+    assert.ok(csv.split('\r\n')[0].includes('services'));
+    assert.ok(csv.includes('"Local ads; Website or landing page"'));
+  });
+
+  test('admin list includes services; old records without the field still listed', async () => {
+    const list = (await (await fetch(A + '/api/admin/enquiries', { headers: { Cookie: cookie } })).json()).enquiries;
+    assert.deepStrictEqual(list.find((e) => e.name === 'Svc Multi').services, ['Local ads', 'Website or landing page']);
+    // A v1 record (no services field) must still list and export.
+    const items = stored();
+    items.push({ id: crypto.randomUUID(), createdAt: new Date().toISOString(), name: 'Old Record', businessName: 'Old Gym', businessType: 'Gym', phone: '9876500001', message: '', status: 'new' });
+    fs.writeFileSync(path.join(TMP, 'a.json'), JSON.stringify(items));
+    const list2 = (await (await fetch(A + '/api/admin/enquiries', { headers: { Cookie: cookie } })).json()).enquiries;
+    assert.ok(list2.some((e) => e.name === 'Old Record'));
+    const csv = await (await fetch(A + '/api/admin/enquiries.csv', { headers: { Cookie: cookie } })).text();
+    assert.ok(csv.includes('"Old Record","Old Gym","Gym","9876500001","",""'));
   });
 
   test('logout clears cookie', async () => {

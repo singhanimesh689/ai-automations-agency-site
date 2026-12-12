@@ -14,7 +14,9 @@ const ADMIN_COOKIE = 'admin_token';
 const ADMIN_TTL_MS = 8 * 60 * 60 * 1000;
 const LOCKED_MSG = 'Admin is locked: ADMIN_PASSWORD is not set on the server.';
 
-const BUSINESS_TYPES = ['Gym', 'Clinic', 'Coaching centre', 'Other'];
+const BUSINESS_TYPES = site.form.businessTypes;
+const SERVICE_OPTIONS = site.form.services;
+const MAX_SERVICE_VALUES = 20; // raw values before dedupe; more than this is not a real form
 const LIMITS = { name: 80, businessName: 120, message: 1000 };
 const MIN_FILL_MS = 3000;
 const MAX_FORM_AGE_MS = 24 * 60 * 60 * 1000;
@@ -101,8 +103,12 @@ function validate(body) {
   else if (businessName.length > LIMITS.businessName) errors.businessName = `Please keep the business name under ${LIMITS.businessName} characters.`;
   if (!BUSINESS_TYPES.includes(businessType)) errors.businessType = 'Please choose a type of business.';
   if (!phone) errors.phone = 'Please enter a valid Indian mobile number, e.g. 98765 43210.';
+  // services: optional; JSON array or single string, or repeated urlencoded fields. Allow-listed and deduped.
+  const rawServices = body.services == null || body.services === '' ? [] : [].concat(body.services);
+  const services = [...new Set(rawServices.map((s) => (typeof s === 'string' ? oneLine(s) : null)))];
+  if (rawServices.length > MAX_SERVICE_VALUES || services.some((s) => !SERVICE_OPTIONS.includes(s))) errors.services = 'Please choose from the listed options.';
   if (message.length > LIMITS.message) errors.message = `Please keep your message under ${LIMITS.message} characters.`;
-  return { errors, data: { name, businessName, businessType, phone, message } };
+  return { errors, data: { name, businessName, businessType, phone, services, message } };
 }
 
 app.post('/api/enquiries', enquiryLimiter, async (req, res) => {

@@ -5,7 +5,7 @@
   "city": "Bangalore",
   "tagline": "AI chatbots and automations for gyms, clinics and coaching centres in Bangalore.",
   "siteUrl": "",
-  "metaDescription": "AI chatbots and WhatsApp automation for small businesses in Bangalore: gyms, clinics and coaching centres. Instant replies on your website and WhatsApp, 24/7, in English, Hindi, Hinglish and Kannada.",
+  "metaDescription": "AI chatbots, WhatsApp automation and AI integration for small businesses in Bangalore: gyms, clinics and coaching centres. Plus websites, Google Business Profile help and simple management software. Instant replies 24/7 in English, Hindi, Hinglish and Kannada.",
   "contact": {
     "phone": "",
     "whatsapp": "",
@@ -16,22 +16,125 @@
     "webUrl": "https://ironpulse-gym-demo.onrender.com",
     "whatsappUrl": "https://ironpulse-gym-demo.onrender.com/whatsapp-demo"
   },
-  "languages": ["English", "Hindi", "Hinglish", "Kannada"],
+  "languages": [
+    "English",
+    "Hindi",
+    "Hinglish",
+    "Kannada"
+  ],
   "problems": [
-    { "icon": "moon", "title": "Missed enquiries", "pain": "Messages that come in late at night or in your busy hours go unanswered.", "fix": "The bot replies in seconds, any time, and saves the person's details for you." },
-    { "icon": "calendar", "title": "No-shows", "pain": "People book a trial or appointment and then forget.", "fix": "Friendly reminders go out on WhatsApp before the visit." },
-    { "icon": "refresh", "title": "Lapsed renewals", "pain": "Memberships and courses run out and nobody follows up.", "fix": "Renewal and win-back messages go out on time, automatically." },
-    { "icon": "rupee", "title": "Chasing payments", "pain": "You spend hours reminding people about fees.", "fix": "Polite fee reminders go out with a payment link." },
-    { "icon": "star", "title": "Few Google reviews", "pain": "Happy customers rarely think to leave a review.", "fix": "A short review request goes out at the right moment." },
-    { "icon": "chat", "title": "Unanswered Instagram DMs", "pain": "DMs pile up and people move on.", "fix": "Instant auto-replies answer common questions and collect contact details." }
+    {
+      "icon": "moon",
+      "title": "Missed enquiries",
+      "pain": "Messages that come in late at night or in your busy hours go unanswered.",
+      "fix": "The bot replies in seconds, any time, and saves the person's details for you."
+    },
+    {
+      "icon": "calendar",
+      "title": "No-shows",
+      "pain": "People book a trial or appointment and then forget.",
+      "fix": "Friendly reminders go out on WhatsApp before the visit."
+    },
+    {
+      "icon": "refresh",
+      "title": "Lapsed renewals",
+      "pain": "Memberships and courses run out and nobody follows up.",
+      "fix": "Renewal and win-back messages go out on time, automatically."
+    },
+    {
+      "icon": "rupee",
+      "title": "Chasing payments",
+      "pain": "You spend hours reminding people about fees.",
+      "fix": "Polite fee reminders go out with a payment link."
+    },
+    {
+      "icon": "star",
+      "title": "Few Google reviews",
+      "pain": "Happy customers rarely think to leave a review.",
+      "fix": "A short review request goes out at the right moment."
+    },
+    {
+      "icon": "chat",
+      "title": "Unanswered Instagram DMs",
+      "pain": "DMs pile up and people move on.",
+      "fix": "Instant auto-replies answer common questions and collect contact details."
+    }
   ],
   "steps": [
-    { "title": "Free 20-minute chat", "text": "We talk about your business, your customers and the questions you get every day." },
-    { "title": "I set up your bot", "text": "I add your prices, timings and FAQs, so it answers the way you would." },
-    { "title": "It goes live", "text": "On your website and/or WhatsApp. Enquiries and bookings land on your simple owner page." },
-    { "title": "You stay in control", "text": "You review, I tweak. When the bot is unsure, it hands over to you." }
+    {
+      "title": "Free 20-minute chat",
+      "text": "We talk about your business, your customers and the questions you get every day."
+    },
+    {
+      "title": "I set up your bot",
+      "text": "I add your prices, timings and FAQs, so it answers the way you would."
+    },
+    {
+      "title": "It goes live",
+      "text": "On your website and/or WhatsApp. Enquiries and bookings land on your simple owner page."
+    },
+    {
+      "title": "You stay in control",
+      "text": "You review, I tweak. When the bot is unsure, it hands over to you."
+    }
   ],
   "stepsNote": "You can try it with your own details before you pay.",
+  "whyMe": {
+    "title": "Why work with me",
+    "intro": "I work alone, so you get one person who knows your business and answers your messages.",
+    "points": [
+      {
+        "icon": "person",
+        "title": "One person for everything",
+        "text": "Your bot, software, Google profile and ads, on one WhatsApp number and one monthly bill."
+      },
+      {
+        "icon": "tool",
+        "title": "Done for you",
+        "text": "I set it up, look after it and tweak it. It is not a do-it-yourself tool."
+      },
+      {
+        "icon": "store",
+        "title": "Ready for your trade",
+        "text": "Setups built around gyms, clinics and coaching centres."
+      },
+      {
+        "icon": "pin",
+        "title": "Local in Bangalore",
+        "text": "I can meet you in person."
+      },
+      {
+        "icon": "chat",
+        "title": "Speaks your customers' language",
+        "text": "Replies in English, Hindi, Hinglish and Kannada."
+      },
+      {
+        "icon": "code",
+        "title": "Built by a developer",
+        "text": "I write the code myself, so changes are quick."
+      },
+      {
+        "icon": "unlock",
+        "title": "No lock-in",
+        "text": "No lock-in after the minimum term, you own your data, and you can buy it outright."
+      },
+      {
+        "icon": "chart",
+        "title": "A monthly report",
+        "text": "Each month you see the enquiries captured and bookings made."
+      },
+      {
+        "icon": "person",
+        "title": "I learn how you work",
+        "text": "I sit with your team and learn how you work. A DIY tool can't."
+      }
+    ],
+    "check": {
+      "title": "Free missed-enquiry check",
+      "text": "With your permission, I message your business after hours and show you what customers experience, then show you the bot handling it.",
+      "button": "Book a free check"
+    }
+  },
   "niches": [
     {
       "id": "gyms",
@@ -73,12 +176,30 @@
     "title": "Add-ons",
     "summary": "Add-ons from ₹500/month.",
     "items": [
-      { "name": "Appointment and trial reminders", "price": "" },
-      { "name": "Renewal and win-back messages", "price": "" },
-      { "name": "Fee reminders with a payment link", "price": "" },
-      { "name": "Google review requests", "price": "" },
-      { "name": "Instagram DM auto-replies", "price": "" },
-      { "name": "Missed-call auto-reply", "price": "₹1,500 setup + ₹500/month" }
+      {
+        "name": "Appointment and trial reminders",
+        "price": ""
+      },
+      {
+        "name": "Renewal and win-back messages",
+        "price": ""
+      },
+      {
+        "name": "Fee reminders with a payment link",
+        "price": ""
+      },
+      {
+        "name": "Google review requests",
+        "price": ""
+      },
+      {
+        "name": "Instagram DM auto-replies",
+        "price": ""
+      },
+      {
+        "name": "Missed-call auto-reply",
+        "price": "₹1,500 setup + ₹500/month"
+      }
     ]
   },
   "tiers": [
@@ -140,21 +261,184 @@
     "label": "Limited to the first few clients",
     "text": "I'm taking on my first few clients and offering pilot pricing: ₹10,000–15,000 one-time for the first 2–3 clients, in return for honest feedback and, only if you are happy, permission to say you're a client."
   },
+  "moreServices": {
+    "title": "More services",
+    "intro": "Chatbots are the start. I can also help with the rest of your online side.",
+    "defaultPriceLabel": "Ask for a quote",
+    "comingSoonLabel": "Coming soon",
+    "featured": {
+      "label": "Featured",
+      "title": "AI integration for your business",
+      "intro": "I work with you on-site to find the repetitive work eating your team's time, then build AI into the tools you already use: WhatsApp, Excel and Google Sheets, Tally, booking software and forms.",
+      "steps": [
+        {
+          "title": "Workflow audit",
+          "text": "Half a day at your business, then a short plan with costs.",
+          "priceLabel": "from ₹2,000"
+        },
+        {
+          "title": "Build",
+          "text": "For example: turning paper registers into a searchable system, auto-drafted replies and reminders, a staff Q&A bot on your own documents, automatic invoices and daily summaries.",
+          "priceLabel": ""
+        },
+        {
+          "title": "Monthly support",
+          "text": "I maintain it, train your staff and keep improving it.",
+          "priceLabel": "Ask for a quote"
+        }
+      ],
+      "button": "Ask about AI integration"
+    },
+    "groups": [
+      {
+        "title": "Get found and get bookings",
+        "items": [
+          {
+            "title": "Websites and landing pages",
+            "text": "A clear, fast site with booking built in.",
+            "priceLabel": ""
+          },
+          {
+            "title": "Google Business Profile",
+            "text": "I set up your profile and keep it up to date.",
+            "priceLabel": ""
+          },
+          {
+            "title": "Local ads help",
+            "text": "Meta and Google ads set up and looked after. Ad spend is paid by you.",
+            "priceLabel": ""
+          }
+        ]
+      },
+      {
+        "title": "Run the business",
+        "items": [
+          {
+            "title": "Simple management software",
+            "text": "Simple tools, built around how you work, to manage:",
+            "priceLabel": "",
+            "subItems": [
+              "Gyms: memberships and attendance",
+              "Clinics: appointments and records",
+              "Coaching centres: batches, fees and attendance"
+            ]
+          },
+          {
+            "title": "Owner dashboard",
+            "text": "Your enquiries and bookings in one place, with a weekly summary on WhatsApp.",
+            "priceLabel": ""
+          }
+        ]
+      },
+      {
+        "title": "Grow",
+        "items": [
+          {
+            "title": "AI phone receptionist",
+            "text": "Answers calls, shares your timings and prices, and takes bookings.",
+            "priceLabel": "",
+            "comingSoon": true
+          }
+        ]
+      }
+    ]
+  },
+  "alsoFor": {
+    "title": "Also for",
+    "items": [
+      {
+        "name": "Salons",
+        "text": "Appointment booking and reminders."
+      },
+      {
+        "name": "Restaurants",
+        "text": "Table bookings, menu and timing questions."
+      },
+      {
+        "name": "Real estate agents",
+        "text": "Reply to property enquiries and book site visits."
+      },
+      {
+        "name": "CA firms",
+        "text": "Handle client document and deadline questions."
+      },
+      {
+        "name": "PG hostels",
+        "text": "Answer availability and price questions and book visits."
+      }
+    ]
+  },
   "about": [
     "I'm Animesh Singh, a developer based in Bangalore. I build AI chatbots and automations for small businesses using Node.js, Express, React and MongoDB.",
     "I'm starting out, so the first few clients get founding prices and my full attention. You deal with me directly, from the first chat to every tweak after launch."
   ],
   "faq": [
-    { "q": "Do I need a technical person?", "a": "No. I set everything up and look after it. You just tell me about your business and check your owner page." },
-    { "q": "What if the bot doesn't know the answer?", "a": "It says so honestly, asks for the customer's phone number and hands over to you. The enquiry shows up on your owner page so you can call back." },
-    { "q": "Which languages does it speak?", "a": "English, Hindi, Hinglish and Kannada. It replies in the language the customer writes in." },
-    { "q": "Do customers need to install anything?", "a": "No. They chat on your website or on WhatsApp, which they already use." },
-    { "q": "How long does set-up take?", "a": "I aim for about a week once I have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps." },
-    { "q": "What does WhatsApp need?", "a": "A WhatsApp Business number and Meta's approval steps. I guide you through them." },
-    { "q": "Is my customers' data safe?", "a": "Enquiries are stored only so you can see and answer them. They are never sold. The bot runs on trusted cloud services." },
-    { "q": "Can I cancel?", "a": "Yes. There is a 3-month minimum, then it is month to month." },
-    { "q": "Are the AI replies always correct?", "a": "The bot answers only from the information you give it, and hands over to you when it is unsure. You see every enquiry it saves, and I tweak it when something needs fixing. It never gives medical advice." },
-    { "q": "Do you work outside Bangalore?", "a": "Mainly Bangalore, where I can meet in person. Video calls and remote set-up work fine too." }
+    {
+      "q": "Do I need a technical person?",
+      "a": "No. I set everything up and look after it. You just tell me about your business and check your owner page."
+    },
+    {
+      "q": "What if the bot doesn't know the answer?",
+      "a": "It says so honestly, asks for the customer's phone number and hands over to you. The enquiry shows up on your owner page so you can call back."
+    },
+    {
+      "q": "Which languages does it speak?",
+      "a": "English, Hindi, Hinglish and Kannada. It replies in the language the customer writes in."
+    },
+    {
+      "q": "Do customers need to install anything?",
+      "a": "No. They chat on your website or on WhatsApp, which they already use."
+    },
+    {
+      "q": "How long does set-up take?",
+      "a": "I aim for about a week once I have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps."
+    },
+    {
+      "q": "What does WhatsApp need?",
+      "a": "A WhatsApp Business number and Meta's approval steps. I guide you through them."
+    },
+    {
+      "q": "Is my customers' data safe?",
+      "a": "Enquiries are stored only so you can see and answer them. They are never sold. The bot runs on trusted cloud services."
+    },
+    {
+      "q": "Can I cancel?",
+      "a": "Yes. There is a 3-month minimum, then it is month to month."
+    },
+    {
+      "q": "Are the AI replies always correct?",
+      "a": "The bot answers only from the information you give it, and hands over to you when it is unsure. You see every enquiry it saves, and I tweak it when something needs fixing. It never gives medical advice."
+    },
+    {
+      "q": "Do you work outside Bangalore?",
+      "a": "Mainly Bangalore, where I can meet in person. Video calls and remote set-up work fine too."
+    }
   ],
-  "privacyLastUpdated": "12 December 2026"
+  "privacyLastUpdated": "12 December 2026",
+  "form": {
+    "businessTypes": [
+      "Gym",
+      "Clinic",
+      "Coaching centre",
+      "Salon",
+      "Restaurant",
+      "Real estate",
+      "CA firm",
+      "PG hostel",
+      "Other"
+    ],
+    "servicesLegend": "What do you need?",
+    "services": [
+      "AI chatbot (website / WhatsApp)",
+      "AI integration for your business",
+      "WhatsApp reminders and follow-ups",
+      "Website or landing page",
+      "Google Business Profile",
+      "Management software",
+      "Owner dashboard and WhatsApp summary",
+      "Local ads",
+      "AI phone receptionist (coming soon)",
+      "Free missed-enquiry check"
+    ]
+  }
 }

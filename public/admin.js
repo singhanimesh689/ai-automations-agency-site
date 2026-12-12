@@ -45,6 +45,7 @@
         el('span', { className: 'muted small', textContent: ist(e.createdAt) }),
       ]),
       el('span', { className: 'badge', textContent: e.businessType }),
+      e.services?.length ? el('p', { className: 'small', textContent: `Needs: ${e.services.join(', ')}` }) : null,
       e.message ? el('p', { className: 'enq-msg', textContent: e.message }) : null,
       el('div', { className: 'enq-actions' }, [
         phone ? el('a', { href: `tel:+91${phone}`, textContent: `Call +91 ${phone}` }) : null,

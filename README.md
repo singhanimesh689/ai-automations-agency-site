@@ -43,14 +43,18 @@ All page copy (prices, niches, FAQ, offer) comes from this file. JSON has no com
 | `languages` | Languages the bots speak (used in the hero sentence and JSON-LD). |
 | `problems` | The 6 "Problems I solve" cards: `icon` (moon, calendar, refresh, rupee, star, chat), `title`, `pain`, `fix`. |
 | `steps`, `stepsNote` | The 4 "How it works" steps and the line under them. |
+| `whyMe` | "Why work with me": `title`, `intro`, `points[]` (`icon`: person, tool, store, pin, chat, code, unlock, chart; `title`, `text`) and `check` (`title`, `text`, `button`) for the free missed-enquiry check box. |
 | `niches` | Gyms / Clinics / Coaching centres cards: `id`, `name`, `solutions[]`, optional `note`. |
 | `addOns` | `title`, `summary` and `items[]` (`name`, optional `price`). |
 | `tiers` | The 3 pricing tiers: `name`, optional `badge`, `setup`, `monthly`, `conversations`, `buyOutright` (plain numbers in rupees, formatted as ₹3,000 on the page), `includes[]`. |
 | `pricingNotes` | Lines under the tiers. The "Buy outright" line is built from the tiers' `buyOutright` values. |
 | `gstNote` | "Prices in Indian rupees. GST, if applicable, is extra." |
 | `foundingOffer` | `title`, `label`, `text` of the founding client offer box. |
+| `moreServices` | "More services": `title`, `intro`, `defaultPriceLabel` ("Ask for a quote"), `comingSoonLabel`, `groups[]` (`title`, `items[]`). Each item: `title`, `text`, `priceLabel` (set e.g. `"from ₹5,000"` later; empty shows `defaultPriceLabel`), optional `subItems[]`, optional `comingSoon: true` (shows the badge instead of a price). `featured` is the full-width "AI integration for your business" card shown above the groups: `label` (small badge; empty hides it), `title`, `intro`, `steps[]` (`title`, `text`, `priceLabel`; empty shows `defaultPriceLabel`) and `button` (links to the form). |
+| `alsoFor` | The "Also for" strip: `title`, `items[]` (`name`, `text`). |
 | `about` | Paragraphs of the About section. |
 | `faq` | `{ q, a }` pairs. Also used for the FAQPage JSON-LD. |
+| `form` | Enquiry form options: `businessTypes[]` (select), `servicesLegend`, `services[]` ("What do you need?" checkboxes). These lists are also the server's allow-lists, so changing a value here changes what the server accepts. |
 | `privacyLastUpdated` | Date shown on `/privacy`. Update it when you change the privacy text. |
 
 **Contact fields are empty on purpose.** While a field is `""`, its link is not shown anywhere. Fill in only real details; the enquiry form stays the main contact route.
@@ -76,7 +80,7 @@ All page copy (prices, niches, FAQ, offer) comes from this file. JSON has no com
 - **Honeypot:** a hidden `website` field. If it is filled, the server replies with success but saves nothing.
 - **Time check:** the server renders `formTs` (the time in epoch milliseconds) into the form. Sent less than 3 seconds after that, or with a time in the future, the server replies with success but saves nothing. A missing, garbled or over-24-hour-old `formTs` gets a 400 asking the visitor to reload the page.
 - **Rate limit:** 5 enquiries per IP per 15 minutes (429 after that).
-- Validation: name (max 80), business name (max 120), business type (Gym / Clinic / Coaching centre / Other), Indian mobile number (normalised to 10 digits; `+91`, `0` and spaces accepted), message (optional, max 1000). Control characters are stripped.
+- Validation: name (max 80), business name (max 120), business type (from `form.businessTypes`), services (optional; JSON array or single string, or repeated form fields; must be in `form.services`; deduped; stored as an array, `[]` if none; joined with "; " in the CSV), Indian mobile number (normalised to 10 digits; `+91`, `0` and spaces accepted), message (optional, max 1000). Control characters are stripped.
 - Saved per enquiry: id, time, the form fields, status (`new` / `contacted` / `closed`), the first 200 characters of the user agent and a salted SHA-256 hash of the IP address (never the raw IP). Phone numbers and messages are never written to the console.
 
 ## Deploy to Render

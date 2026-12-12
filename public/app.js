@@ -5,7 +5,7 @@
   if (!form || !window.fetch) return;
   const btn = form.querySelector('button[type="submit"]');
   const success = document.getElementById('form-success');
-  const FIELDS = ['name', 'businessName', 'businessType', 'phone', 'message', 'form'];
+  const FIELDS = ['name', 'businessName', 'businessType', 'phone', 'services', 'message', 'form'];
 
   function showErrors(errors) {
     let first = null;
@@ -23,7 +23,8 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     showErrors({});
-    const data = Object.fromEntries(new FormData(form));
+    const fd = new FormData(form);
+    const data = { ...Object.fromEntries(fd), services: fd.getAll('services') };
     btn.disabled = true;
     const label = btn.textContent;
     btn.textContent = 'Sending…';
