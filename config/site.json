@@ -66,8 +66,8 @@
       "text": "We talk about your business, your customers and the questions you get every day."
     },
     {
-      "title": "I set up your bot",
-      "text": "I add your prices, timings and FAQs, so it answers the way you would."
+      "title": "We set up your bot",
+      "text": "We add your prices, timings and FAQs, so it answers the way you would."
     },
     {
       "title": "It goes live",
@@ -75,23 +75,23 @@
     },
     {
       "title": "You stay in control",
-      "text": "You review, I tweak. When the bot is unsure, it hands over to you."
+      "text": "You review, we tweak. When the bot is unsure, it hands over to you."
     }
   ],
   "stepsNote": "You can try it with your own details before you pay.",
   "whyMe": {
-    "title": "Why work with me",
-    "intro": "I work alone, so you get one person who knows your business and answers your messages.",
+    "title": "Why work with us",
+    "intro": "You deal with one team that knows your business and answers your messages.",
     "points": [
       {
         "icon": "person",
-        "title": "One person for everything",
+        "title": "One team for everything",
         "text": "Your bot, software, Google profile and ads, on one WhatsApp number and one monthly bill."
       },
       {
         "icon": "tool",
         "title": "Done for you",
-        "text": "I set it up, look after it and tweak it. It is not a do-it-yourself tool."
+        "text": "We set it up, look after it and tweak it. It is not a do-it-yourself tool."
       },
       {
         "icon": "store",
@@ -101,7 +101,7 @@
       {
         "icon": "pin",
         "title": "Local in Bangalore",
-        "text": "I can meet you in person."
+        "text": "We can meet you in person."
       },
       {
         "icon": "chat",
@@ -110,8 +110,8 @@
       },
       {
         "icon": "code",
-        "title": "Built by a developer",
-        "text": "I write the code myself, so changes are quick."
+        "title": "Built in-house",
+        "text": "We build it ourselves, so changes are quick."
       },
       {
         "icon": "unlock",
@@ -125,13 +125,13 @@
       },
       {
         "icon": "person",
-        "title": "I learn how you work",
-        "text": "I sit with your team and learn how you work. A DIY tool can't."
+        "title": "We learn how you work",
+        "text": "We sit with your team and learn how you work. A DIY tool can't."
       }
     ],
     "check": {
       "title": "Free missed-enquiry check",
-      "text": "With your permission, I message your business after hours and show you what customers experience, then show you the bot handling it.",
+      "text": "With your permission, we message your business after hours and show you what customers experience, then show you the bot handling it.",
       "button": "Book a free check"
     }
   },
@@ -259,17 +259,17 @@
   "foundingOffer": {
     "title": "Founding client offer",
     "label": "Limited to the first few clients",
-    "text": "I'm taking on my first few clients and offering pilot pricing: ₹10,000–15,000 one-time for the first 2–3 clients, in return for honest feedback and, only if you are happy, permission to say you're a client."
+    "text": "We're taking on our first few clients and offering pilot pricing: ₹10,000–15,000 one-time for the first 2–3 clients, in return for honest feedback and, only if you are happy, permission to say you're a client."
   },
   "moreServices": {
     "title": "More services",
-    "intro": "Chatbots are the start. I can also help with the rest of your online side.",
+    "intro": "Chatbots are the start. We can also help with the rest of your online side.",
     "defaultPriceLabel": "Ask for a quote",
     "comingSoonLabel": "Coming soon",
     "featured": {
       "label": "Featured",
       "title": "AI integration for your business",
-      "intro": "I work with you on-site to find the repetitive work eating your team's time, then build AI into the tools you already use: WhatsApp, Excel and Google Sheets, Tally, booking software and forms.",
+      "intro": "We work with you on-site to find the repetitive work eating your team's time, then build AI into the tools you already use: WhatsApp, Excel and Google Sheets, Tally, booking software and forms.",
       "steps": [
         {
           "title": "Workflow audit",
@@ -283,7 +283,7 @@
         },
         {
           "title": "Monthly support",
-          "text": "I maintain it, train your staff and keep improving it.",
+          "text": "We maintain it, train your staff and keep improving it.",
           "priceLabel": "Ask for a quote"
         }
       ],
@@ -300,7 +300,7 @@
           },
           {
             "title": "Google Business Profile",
-            "text": "I set up your profile and keep it up to date.",
+            "text": "We set up your profile and keep it up to date.",
             "priceLabel": ""
           },
           {
@@ -369,13 +369,13 @@
     ]
   },
   "about": [
-    "I'm Animesh Singh, a developer based in Bangalore. I build AI chatbots and automations for small businesses using Node.js, Express, React and MongoDB.",
-    "I'm starting out, so the first few clients get founding prices and my full attention. You deal with me directly, from the first chat to every tweak after launch."
+    "Founded by Animesh Singh, a full stack developer in Bangalore. We build AI chatbots, automations and simple software for small businesses using Node.js, Express, React and MongoDB.",
+    "We're starting out, so our first few clients get founding prices and our full attention. You deal with us directly, from the first chat to every tweak after launch."
   ],
   "faq": [
     {
       "q": "Do I need a technical person?",
-      "a": "No. I set everything up and look after it. You just tell me about your business and check your owner page."
+      "a": "No. We set everything up and look after it. You just tell us about your business and check your owner page."
     },
     {
       "q": "What if the bot doesn't know the answer?",
@@ -391,11 +391,11 @@
     },
     {
       "q": "How long does set-up take?",
-      "a": "I aim for about a week once I have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps."
+      "a": "We aim for about a week once we have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps."
     },
     {
       "q": "What does WhatsApp need?",
-      "a": "A WhatsApp Business number and Meta's approval steps. I guide you through them."
+      "a": "A WhatsApp Business number and Meta's approval steps. We guide you through them."
     },
     {
       "q": "Is my customers' data safe?",
@@ -407,11 +407,11 @@
     },
     {
       "q": "Are the AI replies always correct?",
-      "a": "The bot answers only from the information you give it, and hands over to you when it is unsure. You see every enquiry it saves, and I tweak it when something needs fixing. It never gives medical advice."
+      "a": "The bot answers only from the information you give it, and hands over to you when it is unsure. You see every enquiry it saves, and we tweak it when something needs fixing. It never gives medical advice."
     },
     {
       "q": "Do you work outside Bangalore?",
-      "a": "Mainly Bangalore, where I can meet in person. Video calls and remote set-up work fine too."
+      "a": "Mainly Bangalore, where we can meet in person. Video calls and remote set-up work fine too."
     }
   ],
   "privacyLastUpdated": "12 December 2026",

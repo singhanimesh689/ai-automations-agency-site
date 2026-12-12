@@ -85,7 +85,7 @@ async function main() {
 
   test('v2 sections render: why me, more services, also for, service checkboxes, new types', async () => {
     const html = await (await fetch(A + '/')).text();
-    for (const t of ['Why work with me', 'More services', 'Coming soon', 'Also for', 'Free missed-enquiry check', 'Ask for a quote', 'Book a free check', 'href="/#services"', 'PG hostels', 'Real estate agents']) assert.ok(html.includes(t), t);
+    for (const t of ['Why work with us', 'More services', 'Coming soon', 'Also for', 'Free missed-enquiry check', 'Ask for a quote', 'Book a free check', 'href="/#services"', 'PG hostels', 'Real estate agents']) assert.ok(html.includes(t), t);
     assert.match(html, /<fieldset[^>]*>\s*<legend>What do you need\?/);
     assert.strictEqual((html.match(/type="checkbox" name="services"/g) || []).length, 10);
     for (const t of ['Salon', 'Restaurant', 'Real estate', 'CA firm', 'PG hostel', 'Gym', 'Other']) assert.ok(html.includes(`<option value="${t}">`), t);
@@ -98,6 +98,26 @@ async function main() {
       const html = await (await fetch(A + url)).text();
       for (const re of FORBIDDEN) assert.ok(!re.test(html), `${url} contains ${re}`);
     }
+  });
+
+  test('visitor copy uses we/our/us, not first-person singular', async () => {
+    // Customer-voice FAQ questions: the visitor is speaking, not the business.
+    const ALLOWED = ['Do I need a technical person?', 'Can I cancel?', "Is my customers' data safe?"];
+    const SINGULAR = /\b(I|I'm|I'll|I've|I'd|me|my|My|Me|myself)\b/g;
+    const visibleText = (html) => html
+      .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    // B has an email configured, so the privacy page's other deletion branch is covered too.
+    for (const [base, url] of [[A, '/'], [A, '/privacy'], [A, '/no-such-page'], [B, '/'], [B, '/privacy']]) {
+      let text = visibleText(await (await fetch(base + url)).text());
+      for (const p of ALLOWED) text = text.split(p).join(' ');
+      const hits = text.match(SINGULAR);
+      assert.ok(!hits, `${url} has first-person singular: ${hits}`);
+    }
+    const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+    assert.ok(!appJs.includes("I'll"), "app.js success message still says I'll");
+    assert.ok(appJs.includes("We'll get back to you soon."));
   });
 
   test('SITE_CONFIG_FILE rebrands the page and filled contact details appear', async () => {
@@ -226,7 +246,7 @@ async function main() {
     assert.strictEqual(res.status, 303);
     assert.strictEqual(res.headers.get('location'), '/?sent=1#book');
     assert.ok(stored().some((e) => e.name === 'Form Post'));
-    assert.match(await (await fetch(A + '/?sent=1')).text(), /I&#39;ll get back to you soon/);
+    assert.match(await (await fetch(A + '/?sent=1')).text(), /We&#39;ll get back to you soon/);
   });
 
   test('rate limit returns 429 after 5 enquiries', async () => {
@@ -239,7 +259,7 @@ async function main() {
 
   test('v3: featured AI integration card and new why point render', async () => {
     const html = await (await fetch(A + '/')).text();
-    for (const t of ['AI integration for your business', 'from ₹2,000', 'Workflow audit', 'Monthly support', 'Ask about AI integration', 'I learn how you work', 'A DIY tool can&#39;t.']) assert.ok(html.includes(t), t);
+    for (const t of ['AI integration for your business', 'from ₹2,000', 'Workflow audit', 'Monthly support', 'Ask about AI integration', 'We learn how you work', 'A DIY tool can&#39;t.']) assert.ok(html.includes(t), t);
     assert.ok(html.indexOf('class="card featured"') < html.indexOf('class="service-group"'), 'featured card sits above the service groups');
     assert.match(html, /<a class="btn btn-primary" href="#book">Ask about AI integration<\/a>/);
   });

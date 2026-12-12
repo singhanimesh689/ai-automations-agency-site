@@ -37,7 +37,7 @@
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
         form.hidden = true;
-        success.textContent = `Thank you, ${data.name.trim()}. I'll get back to you soon.`;
+        success.textContent = `Thank you, ${data.name.trim()}. We'll get back to you soon.`;
         success.hidden = false;
         success.focus();
         return;

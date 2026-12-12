@@ -1,0 +1,19 @@
+# SPEC v4: switch site copy to first-person plural (we/our/us)
+
+Same project (/workspace/income-plan/agency-site), same honesty rules as SPEC.md / SPEC-V2.md / SPEC-V3.md. Do not start long-running servers; do not touch screenshots/; do not run git commands. en-GB.
+
+## Goal
+Rewrite ALL visitor-facing copy from first-person singular (I/me/my/I'll/I'm) to first-person plural (we/our/us/we'll/we're), with consistent grammar. Cover: config/site.json copy, headings in lib/render.js ("Problems I solve" -> "Problems we solve", "Why work with me" -> "Why work with us", "About me" -> "About us"), form intro, form labels ("Anything you'd like me to know?" -> "Anything you'd like us to know?"), consent line, success messages ("Thank you. We'll get back to you soon." in render.js and public/app.js), demo description ("a made-up gym I built" -> "...we built"), privacy page (all "I"), validation/error messages shown to visitors (server.js messages like "Please ..." are usually neutral; check), 404 page, meta title/description, Open Graph text, JSON-LD.
+Customer-voice FAQ questions that use "I" from the CUSTOMER's perspective ("Do I need a technical person?", "Can I cancel?", "Is my customers' data safe?") are the customer speaking: keep them as they are (they are not the business speaking). Do not change admin pages unless they contain visitor-style copy. Do not change URLs, ids, anchors, field names or JS logic.
+
+## Specific rewrites
+- "Why work with me" intro "I work alone, so you get one person who knows your business and answers your messages." -> something like "You deal with one team that knows your business and answers your messages." Do NOT claim team size.
+- "One person for everything" card: title -> "One team for everything"; text stays "Your bot, software, Google profile and ads, on one WhatsApp number and one monthly bill."
+- "Built by a developer" card: "I write the code myself, so changes are quick." -> "We build it ourselves, so changes are quick." (keep the title or change to "Built by developers"? Use "We build it ourselves" and title "Built in-house" to avoid claiming a team of developers).
+- Founding client offer: "I'm taking on my first few clients and offering pilot pricing..." -> "We're taking on our first few clients and offering pilot pricing...".
+- About us (HONEST): e.g. "Founded by Animesh Singh, a full stack developer in Bangalore. We build AI chatbots, automations and simple software for small businesses." and "We're starting out, so our first few clients get founding prices and our full attention. You deal with us directly, from the first chat to every tweak after launch." Keep "Animesh Singh" visible as founder. Do NOT add team size, employee counts, client counts, offices, years in business, partner logos, testimonials or other unverifiable claims. Do not say "big company", "leading", "trusted", "established".
+- Hero small line "Built by Animesh Singh, a Bangalore developer." may stay (it's a founder credit) - keep it.
+- JSON-LD: use Organization (or ProfessionalService) with name = brandName, founder as a Person {name: "Animesh Singh"}, areaServed Bangalore; no aggregateRating/review.
+
+## Tests
+Keep all tests passing (update any that assert old singular strings such as "Why work with me"). Add a test that fetches /, /privacy and the 404 page and fails if rendered visible text (strip tags, scripts, JSON-LD, attributes) contains first-person singular from the business: /\bI\b(?!')/ is too broad because of customer FAQ questions; so: build a small allow-list of customer-voice phrases ("Do I need a technical person?", "Can I cancel?") and flag other occurrences of \b(I|I'm|I'll|I've|me|my|My|Me|myself)\b in visible text. Also check the success message text in app.js for "I'll". Run npm test until green and print a short summary, listing any first-person occurrences you intentionally kept.

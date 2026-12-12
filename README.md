@@ -41,9 +41,9 @@ All page copy (prices, niches, FAQ, offer) comes from this file. JSON has no com
 | `contact.email` | Email address. Becomes a `mailto:` link and is used on the privacy page for deletion requests. |
 | `demo` | `name`, `webUrl`, `whatsappUrl` of the fictional IronPulse Fitness demo. |
 | `languages` | Languages the bots speak (used in the hero sentence and JSON-LD). |
-| `problems` | The 6 "Problems I solve" cards: `icon` (moon, calendar, refresh, rupee, star, chat), `title`, `pain`, `fix`. |
+| `problems` | The 6 "Problems we solve" cards: `icon` (moon, calendar, refresh, rupee, star, chat), `title`, `pain`, `fix`. |
 | `steps`, `stepsNote` | The 4 "How it works" steps and the line under them. |
-| `whyMe` | "Why work with me": `title`, `intro`, `points[]` (`icon`: person, tool, store, pin, chat, code, unlock, chart; `title`, `text`) and `check` (`title`, `text`, `button`) for the free missed-enquiry check box. |
+| `whyMe` | "Why work with us": `title`, `intro`, `points[]` (`icon`: person, tool, store, pin, chat, code, unlock, chart; `title`, `text`) and `check` (`title`, `text`, `button`) for the free missed-enquiry check box. |
 | `niches` | Gyms / Clinics / Coaching centres cards: `id`, `name`, `solutions[]`, optional `note`. |
 | `addOns` | `title`, `summary` and `items[]` (`name`, optional `price`). |
 | `tiers` | The 3 pricing tiers: `name`, optional `badge`, `setup`, `monthly`, `conversations`, `buyOutright` (plain numbers in rupees, formatted as ₹3,000 on the page), `includes[]`. |
