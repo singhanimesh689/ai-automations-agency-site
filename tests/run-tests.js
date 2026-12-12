@@ -82,13 +82,13 @@ async function main() {
     assert.ok(!/href="(tel:|mailto:|https:\/\/wa\.me\/)"/.test(html), 'empty contact link');
     assert.ok(!/tel:|mailto:|wa\.me/.test(html), 'contact links shown although config is empty');
     assert.ok(html.includes('<link rel="canonical" href="https://example.test/">'));
-    assert.ok(html.includes('content="https://example.test/img/desktop-landing-top.png"'));
+    assert.ok(html.includes('<meta property="og:image" content="https://example.test/img/og-image.png">'));
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     assert.strictEqual(blocks.length, 2);
     assert.ok(blocks.some((d) => d['@type'] === 'FAQPage' && d.mainEntity.length >= 10));
     assert.ok(blocks.some((d) => d['@type'] === 'ProfessionalService' && d.founder.name === 'Animesh Singh'));
     assert.ok(!/"(aggregateRating|review)"\s*:/.test(JSON.stringify(blocks)));
-    for (const m of html.matchAll(/<img [^>]*>/g)) assert.match(m[0], /alt="[^"]+".*width="\d+".*height="\d+"|width="\d+" height="\d+" alt="[^"]+"/, m[0]);
+    for (const m of html.matchAll(/<img [^>]*>/g)) if (!m[0].includes('aria-hidden="true"')) assert.match(m[0], /alt="[^"]+".*width="\d+".*height="\d+"|width="\d+" height="\d+" alt="[^"]+"/, m[0]);
     assert.match(html, /name="formTs" value="\d{13}"/);
   });
 
@@ -158,6 +158,40 @@ async function main() {
     assert.ok(bHtml.includes(COPY));
     const ld = [...(await (await fetch(A + '/')).text()).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').parentOrganization.legalName, 'GrowCentrik Technologies LLP');
+  });
+
+  test('header and footer brand use the Sanyukti mark', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    for (const part of [header, footer]) assert.match(part, /<a class="brand" href="\/"><img class="logo" src="\/sanyukti-mark\.svg" alt="" aria-hidden="true"[^>]*>Sanyukti<\/a>/);
+  });
+
+  test('favicon and manifest links on /, /privacy and 404', async () => {
+    const LINKS = ['<link rel="icon" href="/favicon.ico" sizes="48x48">', '<link rel="icon" href="/favicon.svg" type="image/svg+xml">', '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">', '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">', '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">', '<link rel="manifest" href="/site.webmanifest">'];
+    for (const url of ['/', '/privacy', '/no-such-page']) {
+      const html = await (await fetch(A + url)).text();
+      for (const l of LINKS) assert.ok(html.includes(l), `${url} missing ${l}`);
+      assert.ok(!html.includes('data:image/svg+xml'), `${url} still has data-URI favicon`);
+    }
+  });
+
+  test('brand assets served with sensible content types', async () => {
+    const TYPES = { '/favicon.ico': /icon/, '/favicon.svg': /^image\/svg\+xml/, '/sanyukti-mark.svg': /^image\/svg\+xml/, '/apple-touch-icon.png': /^image\/png/, '/site.webmanifest': /^application\/manifest\+json/, '/img/og-image.png': /^image\/png/ };
+    for (const [url, re] of Object.entries(TYPES)) {
+      const res = await fetch(A + url);
+      assert.strictEqual(res.status, 200, url);
+      assert.match(res.headers.get('content-type'), re, url);
+    }
+    const mf = await (await fetch(A + '/site.webmanifest')).json();
+    assert.strictEqual(mf.name, 'Sanyukti');
+    assert.deepStrictEqual(mf.icons.map((i) => i.src), ['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']);
+  });
+
+  test('og:image points to /img/og-image.png with size and alt when SITE_URL is set', async () => {
+    const html = await (await fetch(A + '/')).text();
+    assert.match(html, /<meta property="og:image" content="[^"]*\/img\/og-image\.png">/);
+    for (const t of ['og:image:width" content="1200"', 'og:image:height" content="630"', 'og:image:alt" content="', 'twitter:image:alt" content="']) assert.ok(html.includes(t), t);
   });
 
   test('no external font/CDN requests; self-hosted font served; demo links and fictional label present', async () => {
