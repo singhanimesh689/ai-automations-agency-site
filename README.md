@@ -1,6 +1,6 @@
-# Animesh Singh – AI Automations: business website
+# Sanyukti: business website
 
-A small, fast, single-page website for Animesh Singh's AI chatbot and automation services for gyms, clinics and coaching centres in Bangalore. It has:
+A small, fast, single-page website for Sanyukti's AI chatbot and automation services for gyms, clinics and coaching centres in Bangalore. It has:
 
 - a server-rendered home page (so all the text is in the HTML for Google) and a `/privacy` page
 - a "Book a free demo" enquiry form with spam protection
@@ -29,8 +29,8 @@ All page copy (prices, niches, FAQ, offer) comes from this file. JSON has no com
 
 | Field | What it is |
 |---|---|
-| `brandName` | Business name shown everywhere. Working name: "Animesh Singh – AI Automations". |
-| `shortName` | Short name, e.g. "Animesh Singh". |
+| `brandName` | Business name shown everywhere. Currently "Sanyukti". |
+| `shortName` | Short name, e.g. "Sanyukti". |
 | `founderName` | Founder's name (About section, JSON-LD founder). |
 | `city` | "Bangalore". Used in titles, copy and JSON-LD `areaServed`. |
 | `tagline` | One line under the brand (hero and footer). |

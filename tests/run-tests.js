@@ -48,6 +48,8 @@ async function main() {
   const altConfigFile = path.join(TMP, 'alt-site.json');
   const alt = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'site.json'), 'utf8'));
   alt.brandName = 'Zebra Test Brand';
+  alt.shortName = 'Zebra';
+  alt.about = alt.about.map((p) => p.replaceAll('Sanyukti', alt.brandName));
   alt.contact = { phone: '+91 98765 00000', whatsapp: '+91 98765 00000', email: 'owner@example.test' };
   fs.writeFileSync(altConfigFile, JSON.stringify(alt));
 
@@ -65,7 +67,7 @@ async function main() {
     assert.match(res.headers.get('content-security-policy'), /frame-ancestors 'none'/);
     assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
     const html = await res.text();
-    assert.ok(html.includes('Animesh Singh – AI Automations'));
+    assert.ok(html.includes('Sanyukti'));
     assert.ok(html.includes('lang="en-GB"'));
     assert.ok(html.includes('Live demo'));
     assert.ok(html.includes('Fictional gym'));
@@ -123,7 +125,7 @@ async function main() {
   test('SITE_CONFIG_FILE rebrands the page and filled contact details appear', async () => {
     const html = await (await fetch(B + '/')).text();
     assert.ok(html.includes('Zebra Test Brand'));
-    assert.ok(!html.includes('Animesh Singh – AI Automations'));
+    assert.ok(!html.includes('Sanyukti'));
     assert.ok(html.includes('href="tel:+919876500000"'));
     assert.ok(html.includes('href="https://wa.me/919876500000"'));
     assert.ok(html.includes('href="mailto:owner@example.test"'));
