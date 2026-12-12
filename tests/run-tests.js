@@ -43,6 +43,11 @@ const enquiry = (o = {}) => ({ name: 'Test Owner', businessName: 'Test Gym', bus
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
+const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'site.json'), 'utf8'));
+const ldBlocks = (html) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const ldGraph = (html) => { const b = ldBlocks(html); assert.strictEqual(b.length, 1, 'one JSON-LD block'); return b[0]['@graph']; };
+const unesc = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const meta = (html, attr, name) => { const m = html.match(new RegExp(`<meta ${attr}="${name.replace(/[.:]/g, '\\$&')}" content="([^"]*)">`)); return m && unesc(m[1]); };
 const FORBIDDEN = [/testimonial/i, /trusted by/i, /clients served/i, /5-star/i, /★/, /years of experience/i, /case stud/i, /most popular/i, /aggregateRating/i, /guarantee/i, /money[- ]back/i, /risk[- ]free/i];
 
 async function main() {
@@ -54,6 +59,8 @@ async function main() {
   alt.about = alt.about.map((p) => p.replaceAll('Sanyukti', alt.brandName));
   alt.contact = { phone: '+91 98765 00000', whatsapp: '+91 98765 00000', email: 'owner@example.test' };
   alt.siteUrl = ''; // no site URL at all: no canonical/og tags and no host redirects
+  // No seo.pages/lastmod -> fallback titles; one valid and one hostile verification token.
+  alt.seo = { googleSiteVerification: 'zebra_Verify-123', bingSiteVerification: 'bad"><script>x</script>' };
   fs.writeFileSync(altConfigFile, JSON.stringify(alt));
 
   const a = await startServer({ ADMIN_PASSWORD: PASSWORD, ENQUIRIES_FILE: path.join(TMP, 'a.json'), SITE_URL: 'https://example.test/' });
@@ -88,7 +95,7 @@ async function main() {
     assert.strictEqual(res.headers.get('x-content-type-options'), 'nosniff');
     const html = await res.text();
     assert.ok(html.includes('Sanyukti'));
-    assert.ok(html.includes('lang="en-GB"'));
+    assert.ok(html.includes('<html lang="en-IN">'));
     assert.ok(html.includes('Live demo'));
     assert.ok(html.includes('Fictional gym'));
     for (const p of ['₹3,000', '₹1,000', '₹5,000', '₹2,000', '₹7,000', '₹3,000', '₹12,000', '₹22,000', '₹30,000']) assert.ok(html.includes(p), p);
@@ -99,10 +106,9 @@ async function main() {
     assert.ok(html.includes('<meta property="og:url" content="https://www.sanyukti.com/">'));
     assert.ok(html.includes('<meta property="og:image" content="https://www.sanyukti.com/img/og-image.png">'));
     assert.ok(!html.includes('example.test'), 'SITE_URL env must not override config siteUrl');
-    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    assert.strictEqual(blocks.length, 2);
+    const blocks = ldGraph(html);
     assert.ok(blocks.some((d) => d['@type'] === 'FAQPage' && d.mainEntity.length >= 10));
-    assert.ok(blocks.some((d) => d['@type'] === 'ProfessionalService' && d.founder.name === 'Animesh Singh'));
+    assert.ok(blocks.some((d) => d['@type'] === 'Organization' && d.founder.name === 'Animesh Singh'));
     assert.ok(!/"(aggregateRating|review)"\s*:/.test(JSON.stringify(blocks)));
     for (const m of html.matchAll(/<img [^>]*>/g)) if (!m[0].includes('aria-hidden="true"')) assert.match(m[0], /alt="[^"]+".*width="\d+".*height="\d+"|width="\d+" height="\d+" alt="[^"]+"/, m[0]);
     assert.match(html, /name="formTs" value="\d{13}"/);
@@ -114,7 +120,7 @@ async function main() {
     assert.match(html, /<fieldset[^>]*>\s*<legend>What do you need\?/);
     assert.strictEqual((html.match(/type="checkbox" name="services"/g) || []).length, 10);
     for (const t of ['Salon', 'Restaurant', 'Real estate', 'CA firm', 'PG hostel', 'Gym', 'Other']) assert.ok(html.includes(`<option value="${t}">`), t);
-    assert.match(html, /meta name="description" content="[^"]*Google Business Profile[^"]*management software/);
+    assert.ok(html.includes(`<meta name="description" content="${cfg.metaDescription}">`));
     assert.match(await (await fetch(A + '/privacy')).text(), /what you need/);
   });
 
@@ -172,8 +178,8 @@ async function main() {
     const bHtml = await (await fetch(B + '/')).text();
     assert.ok(bHtml.includes('Zebra Test Brand is a brand of GrowCentrik Technologies LLP.'));
     assert.ok(bHtml.includes(COPY));
-    const ld = [...(await (await fetch(A + '/')).text()).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').parentOrganization.legalName, 'GrowCentrik Technologies LLP');
+    const ld = ldGraph(await (await fetch(A + '/')).text());
+    assert.strictEqual(ld.find((d) => d['@type'] === 'Organization').legalName, 'GrowCentrik Technologies LLP');
   });
 
   test('header and footer brand show the mark and "Sanyukti AI" with the suffix span', async () => {
@@ -188,7 +194,7 @@ async function main() {
   });
 
   test('titles and site name use the display name; legal lines keep the brand name', async () => {
-    for (const [url, title] of [['/', 'AI automation and integration for growing businesses'], ['/privacy', 'Privacy'], ['/no-such-page', 'Page not found']]) {
+    for (const [url, title] of [['/', 'AI Automation &amp; Integration Company, Bangalore'], ['/privacy', 'Privacy Policy'], ['/no-such-page', 'Page not found']]) {
       const html = await (await fetch(A + url)).text();
       assert.ok(html.includes(`<title>${title} | Sanyukti AI</title>`), `${url} title`);
       assert.ok(html.includes(`<meta property="og:title" content="${title} | Sanyukti AI">`), `${url} og:title`);
@@ -197,8 +203,9 @@ async function main() {
       assert.ok(html.includes('Sanyukti is a brand of GrowCentrik Technologies LLP.'), `${url} brand line`);
       assert.ok(!html.includes('Sanyukti AI is a brand'), `${url} brand line uses display name`);
     }
-    const ld = [...(await (await fetch(A + '/')).text()).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-    assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').name, 'Sanyukti');
+    const ld = ldGraph(await (await fetch(A + '/')).text());
+    assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').name, 'Sanyukti AI');
+    assert.strictEqual(ld.find((d) => d['@type'] === 'Organization').alternateName, 'Sanyukti');
   });
 
   test('favicon and manifest links on /, /privacy and 404', async () => {
@@ -227,6 +234,161 @@ async function main() {
     const html = await (await fetch(A + '/')).text();
     assert.match(html, /<meta property="og:image" content="[^"]*\/img\/og-image\.png">/);
     for (const t of ['og:image:width" content="1200"', 'og:image:height" content="630"', 'og:image:alt" content="', 'twitter:image:alt" content="']) assert.ok(html.includes(t), t);
+  });
+
+  // ---------- SEO ----------
+  test('seo: titles <= 62 and descriptions <= 160, unique; exactly one h1 per page', async () => {
+    const titles = new Set();
+    for (const url of ['/', '/privacy', '/no-such-page']) {
+      const html = await (await fetch(A + url)).text();
+      const title = unesc(html.match(/<title>([^<]*)<\/title>/)[1]);
+      titles.add(title);
+      assert.strictEqual((html.match(/<h1[\s>]/g) || []).length, 1, `${url} h1 count`);
+      if (url === '/no-such-page') continue;
+      assert.ok(title.length <= 62, `${url} title ${title.length}`);
+      assert.ok(meta(html, 'name', 'description').length <= 160, `${url} description length`);
+    }
+    assert.strictEqual(titles.size, 3, 'unique titles');
+    const bHome = await (await fetch(B + '/')).text();
+    assert.ok(bHome.includes('<title>AI automation and integration for growing businesses | Zebra Test Brand</title>'), 'fallback title without seo.pages');
+    assert.ok(bHome.includes(`<meta name="description" content="${alt.metaDescription}">`), 'fallback description');
+    assert.ok((await (await fetch(B + '/privacy')).text()).includes('<title>Privacy | Zebra Test Brand</title>'));
+  });
+
+  test('seo: canonical, hreflang, robots meta, full OG and Twitter sets, font preloads', async () => {
+    for (const [url, canon] of [['/', 'https://www.sanyukti.com/'], ['/privacy', 'https://www.sanyukti.com/privacy']]) {
+      const html = await (await fetch(A + url)).text();
+      assert.ok(html.includes(`<link rel="canonical" href="${canon}">`), url);
+      assert.ok(html.includes(`<link rel="alternate" hreflang="en-IN" href="${canon}">`), url);
+      assert.ok(html.includes(`<link rel="alternate" hreflang="x-default" href="${canon}">`), url);
+      assert.strictEqual(meta(html, 'name', 'robots'), 'index,follow,max-image-preview:large', url);
+      const title = unesc(html.match(/<title>([^<]*)<\/title>/)[1]);
+      const OG = { 'og:type': 'website', 'og:site_name': 'Sanyukti AI', 'og:title': title, 'og:description': meta(html, 'name', 'description'), 'og:url': canon, 'og:image': 'https://www.sanyukti.com/img/og-image.png', 'og:image:width': '1200', 'og:image:height': '630', 'og:image:type': 'image/png', 'og:image:alt': 'Sanyukti AI logo', 'og:locale': 'en_IN' };
+      for (const [k, v] of Object.entries(OG)) assert.strictEqual(meta(html, 'property', k), v, `${url} ${k}`);
+      const TW = { 'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': OG['og:description'], 'twitter:image': OG['og:image'], 'twitter:image:alt': 'Sanyukti AI logo' };
+      for (const [k, v] of Object.entries(TW)) assert.strictEqual(meta(html, 'name', k), v, `${url} ${k}`);
+      assert.ok(!/twitter:(site|creator)/.test(html), 'no twitter handles');
+      for (const f of ['latin', 'latin-ext']) assert.ok(html.includes(`<link rel="preload" href="/fonts/plus-jakarta-sans-${f}.woff2" as="font" type="font/woff2" crossorigin>`), f);
+    }
+    const bHtml = await (await fetch(B + '/')).text();
+    assert.ok(!bHtml.includes('hreflang'), 'no hreflang without siteUrl');
+  });
+
+  test('seo: verification metas absent by default, validated and escaped when set', async () => {
+    for (const url of ['/', '/privacy']) {
+      const html = await (await fetch(A + url)).text();
+      assert.ok(!html.includes('google-site-verification') && !html.includes('msvalidate.01'), url);
+    }
+    for (const url of ['/', '/privacy', '/no-such-page']) {
+      const html = await (await fetch(B + url)).text();
+      assert.ok(html.includes('<meta name="google-site-verification" content="zebra_Verify-123">'), url);
+      assert.ok(!html.includes('msvalidate.01') && !html.includes('<script>x'), `${url} invalid bing token ignored`);
+    }
+  });
+
+  test('seo: 404 is noindex without canonical; /admin is noindex', async () => {
+    const nf = await fetch(A + '/no-such-page');
+    assert.strictEqual(nf.status, 404);
+    assert.strictEqual(nf.headers.get('x-robots-tag'), 'noindex');
+    const html = await nf.text();
+    assert.strictEqual(meta(html, 'name', 'robots'), 'noindex,follow');
+    assert.ok(!html.includes('rel="canonical"') && !html.includes('hreflang') && !html.includes('og:url'));
+    assert.ok(!html.includes('application/ld+json'));
+    const admin = await fetch(A + '/admin');
+    assert.strictEqual(admin.headers.get('x-robots-tag'), 'noindex');
+    assert.match(await admin.text(), /<meta name="robots" content="noindex[^"]*">/);
+  });
+
+  test('seo: home JSON-LD @graph has Organization, ProfessionalService, WebSite, FAQPage', async () => {
+    const html = await (await fetch(A + '/'));
+    const g = ldGraph(await html.text());
+    const by = Object.fromEntries(g.map((n) => [n['@type'], n]));
+    assert.deepStrictEqual(Object.keys(by).sort(), ['FAQPage', 'Organization', 'ProfessionalService', 'WebSite']);
+    const org = by.Organization;
+    assert.strictEqual(org['@id'], 'https://www.sanyukti.com/#organization');
+    assert.strictEqual(org.name, 'Sanyukti AI');
+    assert.strictEqual(org.legalName, 'GrowCentrik Technologies LLP');
+    assert.strictEqual(org.logo.url, 'https://www.sanyukti.com/icon-512.png');
+    assert.strictEqual((await fetch(A + '/icon-512.png')).status, 200);
+    assert.deepStrictEqual(org.areaServed.map((p) => p.name), ['Bangalore', 'India']);
+    const svc = by.ProfessionalService;
+    assert.strictEqual(svc['@id'], 'https://www.sanyukti.com/#service');
+    assert.strictEqual(svc.parentOrganization['@id'], org['@id']);
+    assert.deepStrictEqual(svc.address, { '@type': 'PostalAddress', addressLocality: 'Bangalore', addressRegion: 'Karnataka', addressCountry: 'IN' });
+    const offers = svc.hasOfferCatalog.itemListElement;
+    assert.deepStrictEqual(offers.map((o) => o.itemOffered.name), cfg.services.items.map((s) => s.title));
+    assert.ok(offers.every((o) => o['@type'] === 'Offer' && o.itemOffered['@type'] === 'Service' && o.itemOffered.description && !('price' in o)));
+    assert.strictEqual(by.WebSite.inLanguage, 'en-IN');
+    assert.strictEqual(by.WebSite.publisher['@id'], org['@id']);
+    assert.strictEqual(by.FAQPage.mainEntity.length, cfg.faq.length);
+    for (const q of ['Do you offer AI automation services in Bangalore?', 'What is AI integration?']) {
+      assert.ok(by.FAQPage.mainEntity.some((m) => m.name === q && !/<[a-z]/i.test(m.acceptedAnswer.text)), q);
+    }
+    const s = JSON.stringify(g);
+    for (const k of ['telephone', 'email', 'aggregateRating', 'review', 'streetAddress']) assert.ok(!s.includes(`"${k}"`), k);
+    // B has contact details configured, so they appear there (and no url without siteUrl).
+    const bSvc = ldGraph(await (await fetch(B + '/')).text()).find((n) => n['@type'] === 'ProfessionalService');
+    assert.strictEqual(bSvc.telephone, '+91 98765 00000');
+    assert.strictEqual(bSvc.name, 'Zebra Test Brand');
+    assert.ok(!('url' in bSvc));
+  });
+
+  test('seo: privacy JSON-LD is WebPage + BreadcrumbList only', async () => {
+    const g = ldGraph(await (await fetch(A + '/privacy')).text());
+    assert.deepStrictEqual(g.map((n) => n['@type']), ['WebPage', 'BreadcrumbList']);
+    assert.strictEqual(g[0].url, 'https://www.sanyukti.com/privacy');
+    assert.deepStrictEqual(g[1].itemListElement.map((i) => [i.position, i.item]), [[1, 'https://www.sanyukti.com/'], [2, 'https://www.sanyukti.com/privacy']]);
+  });
+
+  test('seo: sitemap lastmod and www locs; robots.txt content', async () => {
+    const sm = await (await fetch(A + '/sitemap.xml')).text();
+    const urls = [...sm.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)].map((m) => [m[1], m[2]]);
+    assert.deepStrictEqual(urls, [['https://www.sanyukti.com/', '2026-12-13'], ['https://www.sanyukti.com/privacy', '2026-12-12']]);
+    assert.ok(urls.every(([, d]) => /^\d{4}-\d{2}-\d{2}$/.test(d)));
+    const robots = await (await fetch(A + '/robots.txt')).text();
+    assert.strictEqual(robots, 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://www.sanyukti.com/sitemap.xml\n');
+  });
+
+  test('seo: visible FAQ has the new items; H2 tweaks; footer anchors', async () => {
+    const html = await (await fetch(A + '/')).text();
+    for (const q of ['Do you offer AI automation services in Bangalore?', 'What is AI integration?']) assert.ok(html.includes(`<summary>${q}<span`), q);
+    assert.ok(html.includes('<h2 id="services-h">AI automation, integration and software for your business</h2>'));
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    for (const id of ['industries', 'how', 'faq']) assert.ok(footer.includes(`href="/#${id}"`), id);
+  });
+
+  test('seo: every in-page anchor on the home page resolves to an id', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    const targets = [...html.matchAll(/href="\/?#([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(targets.length > 10);
+    for (const t of targets) assert.ok(ids.has(t), `#${t} has no target`);
+  });
+
+  test('perf: screenshots use <picture> with webp sources that exist', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const pics = [...html.matchAll(/<picture><source type="image\/webp" srcset="([^"]+)"><img src="([^"]+)" width="\d+" height="\d+" alt="[^"]+" loading="lazy" decoding="async"><\/picture>/g)];
+    assert.strictEqual(pics.length, 4);
+    for (const [, webp, png] of pics) {
+      assert.strictEqual(webp, png.replace(/\.png$/, '.webp'));
+      const res = await fetch(A + webp);
+      assert.strictEqual(res.status, 200, webp);
+      assert.strictEqual(res.headers.get('content-type'), 'image/webp', webp);
+    }
+  });
+
+  test('perf: cache headers for fonts, images, icons, versioned css/js; HTML no-cache', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const css = html.match(/href="(\/styles\.css\?v=[0-9a-f]{10})"/)[1];
+    const js = html.match(/src="(\/app\.js\?v=[0-9a-f]{10})"/)[1];
+    const sha = (f) => crypto.createHash('sha1').update(fs.readFileSync(path.join(ROOT, 'public', f))).digest('hex').slice(0, 10);
+    assert.strictEqual(css, `/styles.css?v=${sha('styles.css')}`);
+    assert.strictEqual(js, `/app.js?v=${sha('app.js')}`);
+    const IMM = 'public, max-age=31536000, immutable';
+    const WEEK = 'public, max-age=604800';
+    const want = { [css]: IMM, [js]: IMM, '/fonts/plus-jakarta-sans-latin.woff2': IMM, '/fonts/plus-jakarta-sans-latin-ext.woff2': IMM, '/img/desktop-landing-top.webp': WEEK, '/img/og-image.png': WEEK, '/icon-512.png': WEEK, '/favicon.ico': WEEK, '/apple-touch-icon.png': WEEK, '/brand/sanyukti-mark.svg': WEEK, '/sanyukti-mark.svg': WEEK, '/styles.css': 'public, max-age=86400', '/app.js': 'public, max-age=86400' };
+    for (const [url, cc] of Object.entries(want)) assert.strictEqual((await fetch(A + url)).headers.get('cache-control'), cc, url);
+    for (const url of ['/', '/privacy']) assert.strictEqual((await fetch(A + url)).headers.get('cache-control'), 'no-cache', url);
   });
 
   test('no external font/CDN requests; self-hosted font served; demo links and fictional label present', async () => {
@@ -426,10 +588,10 @@ async function main() {
   test('v5: hero, title and meta reposition the business', async () => {
     const html = await (await fetch(A + '/')).text();
     assert.match(html, /<h1>AI automation and integration for <span class="accent">growing businesses<\/span><\/h1>/);
-    assert.ok(html.includes('<title>AI automation and integration for growing businesses | Sanyukti AI</title>'));
+    assert.ok(html.includes('<title>AI Automation &amp; Integration Company, Bangalore | Sanyukti AI</title>'));
     for (const re of [/<meta name="description" content="([^"]*)"/, /<meta property="og:description" content="([^"]*)"/, /<meta name="twitter:description" content="([^"]*)"/]) {
       const d = html.match(re)[1];
-      for (const w of ['AI automation', 'integration', 'chatbots', 'WhatsApp', 'websites', 'software', 'Bangalore']) assert.ok(d.includes(w), `${re} ${w}`);
+      for (const w of ['AI automation', 'integration', 'chatbots', 'WhatsApp', 'Bangalore', 'India']) assert.ok(d.includes(w), `${re} ${w}`);
     }
     assert.ok(!html.includes('Never miss an'), 'old chatbot-only headline gone');
     for (const t of ['Workflow automation', 'Custom software', 'Google profile &amp; reviews']) assert.ok(html.includes(`<b>${t}</b>`), t);
@@ -459,7 +621,7 @@ async function main() {
   test('v5: pricing is labelled as chatbot plans with the per-project note', async () => {
     const html = await (await fetch(A + '/')).text();
     const sec = html.slice(html.indexOf('id="pricing"'), html.indexOf('</section>', html.indexOf('id="pricing"')));
-    assert.ok(sec.includes('<h2 id="pricing-h">Chatbot plans</h2>'));
+    assert.ok(sec.includes('<h2 id="pricing-h">WhatsApp and website chatbot plans</h2>'));
     assert.ok(sec.includes('<span class="pill">Pricing</span>'));
     assert.ok(sec.includes('Automation, integration, websites and software are quoted per project. Ask for a quote.'));
     assert.strictEqual((sec.match(/<article class="tier/g) || []).length, 3);

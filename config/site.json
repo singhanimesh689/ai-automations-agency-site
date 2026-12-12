@@ -6,11 +6,27 @@
   "legalEntity": "GrowCentrik Technologies LLP",
   "copyrightYear": 2026,
   "city": "Bangalore",
+  "region": "Karnataka",
   "tagline": "AI automation and integration for growing businesses in Bangalore.",
   "siteUrl": "https://www.sanyukti.com",
   "redirectHosts": ["sanyukti.in", "www.sanyukti.in"],
   "redirectOnrenderHost": true,
-  "metaDescription": "AI automation and integration for growing businesses in Bangalore: workflow automation, AI chatbots and WhatsApp automation, websites, custom software, Google Business Profile help and simple management software. Chatbots reply 24/7 in English, Hindi, Hinglish and Kannada.",
+  "metaDescription": "Bangalore AI automation and integration company: workflow automation, AI integration and WhatsApp chatbots for growing businesses in Bangalore and across India.",
+  "seo": {
+    "googleSiteVerification": "",
+    "bingSiteVerification": "",
+    "pages": {
+      "/": {
+        "title": "AI Automation & Integration Company, Bangalore",
+        "description": "Bangalore AI automation and integration company: workflow automation, AI integration and WhatsApp chatbots for growing businesses in Bangalore and across India."
+      },
+      "/privacy": {
+        "title": "Privacy Policy",
+        "description": "Privacy policy: what our enquiry form collects, why, where it is stored and how to have your details deleted. No analytics or tracking cookies."
+      }
+    },
+    "lastmod": { "/": "2026-12-13", "/privacy": "2026-12-12" }
+  },
   "contact": {
     "phone": "",
     "whatsapp": "",
@@ -149,7 +165,7 @@
   },
   "services": {
     "pill": "Services",
-    "title": "AI, automation and software for your business",
+    "title": "AI automation, integration and software for your business",
     "intro": "Seven ways we help growing businesses save time and win more customers. Pick one or combine them.",
     "comingSoonLabel": "Coming soon",
     "quoteNote": "Automation, integration, websites and software are quoted per project. Ask for a quote.",
@@ -397,6 +413,14 @@
     {
       "q": "Do you work outside Bangalore?",
       "a": "Mainly Bangalore, where we can meet in person. Video calls and remote set-up work fine too."
+    },
+    {
+      "q": "Do you offer AI automation services in Bangalore?",
+      "a": "Yes. We are based in Bangalore and work with businesses here in person, and with businesses across India by video call and WhatsApp. We offer AI integration, workflow automation, WhatsApp and website chatbots, websites and custom software."
+    },
+    {
+      "q": "What is AI integration?",
+      "a": "AI integration means connecting AI to the tools your business already uses, such as WhatsApp, Google Sheets, your booking or billing software, so repetitive work like replies, data entry and reports happens automatically."
     }
   ],
   "privacyLastUpdated": "12 December 2026",

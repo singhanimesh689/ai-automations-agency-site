@@ -222,10 +222,21 @@ app.post('/api/admin/enquiries/:id/status', requireAdmin, async (req, res) => {
 });
 
 // ---------- static + errors ----------
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d', index: false }));
+const IMMUTABLE = 'public, max-age=31536000, immutable';
+const WEEK_ASSET = /^\/(img|brand)\/|^\/(favicon[^/]*|apple-touch-icon\.png|icon-[^/]+\.png|sanyukti-mark\.svg)$/;
+app.use(express.static(path.join(__dirname, 'public'), {
+  maxAge: '1d',
+  index: false,
+  // Runs before serve-static sets its own Cache-Control, so these win over maxAge.
+  setHeaders(res) {
+    const { path: p, query } = res.req;
+    if (p.startsWith('/fonts/') || (render.assets[p] && query.v)) res.set('Cache-Control', IMMUTABLE);
+    else if (WEEK_ASSET.test(p)) res.set('Cache-Control', 'public, max-age=604800');
+  },
+}));
 
 app.use('/api', (req, res) => res.status(404).json({ ok: false, error: 'Not found.' }));
-app.use((req, res) => sendHtml(res, render.render404(), 404));
+app.use((req, res) => sendHtml(res.set('X-Robots-Tag', 'noindex'), render.render404(), 404));
 
 // Malformed JSON, oversized bodies, and anything unexpected end up here.
 app.use((err, req, res, next) => {
