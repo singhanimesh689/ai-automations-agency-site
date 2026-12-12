@@ -59,9 +59,11 @@ async function main() {
   const a = await startServer({ ADMIN_PASSWORD: PASSWORD, ENQUIRIES_FILE: path.join(TMP, 'a.json'), SITE_URL: 'https://example.test/' });
   const b = await startServer({ ENQUIRIES_FILE: path.join(TMP, 'b.json'), SITE_CONFIG_FILE: altConfigFile });
   const c = await startServer({ ENQUIRIES_FILE: path.join(TMP, 'c.json'), REDIRECT_ONRENDER_HOST: 'true' });
+  const d = await startServer({ ENQUIRIES_FILE: path.join(TMP, 'd.json'), REDIRECT_ONRENDER_HOST: 'false' });
   const A = a.base;
   const B = b.base;
   const C = c.base;
+  const D = d.base;
   // fetch() forbids setting Host, so use node:http for host-based requests.
   const hostReq = (base, url, host, { method = 'GET', headers = {}, body } = {}) => new Promise((resolve, reject) => {
     const req = http.request(base + url, { method, headers: { ...headers, Host: host } }, (res) => { res.resume(); res.on('end', () => resolve(res)); });
@@ -289,14 +291,20 @@ async function main() {
     assert.ok(stored().some((e) => e.name === 'Alt Host Post'));
   });
 
-  test('onrender host: not redirected by default, 301 when REDIRECT_ONRENDER_HOST=true', async () => {
+  test('onrender host: 301 to the canonical host (config flag on), /health exempt, env can switch it off', async () => {
     const host = 'sanyukti-site.onrender.com';
-    for (const url of ['/', '/admin', '/api/admin/status']) assert.strictEqual((await hostReq(A, url, host)).statusCode, 200, url);
+    for (const [url, loc] of [['/?sent=1', 'https://www.sanyukti.com/?sent=1'], ['/admin', 'https://www.sanyukti.com/admin'], ['/privacy?x=1', 'https://www.sanyukti.com/privacy?x=1']]) {
+      const res = await hostReq(A, url, host);
+      assert.strictEqual(res.statusCode, 301, url);
+      assert.strictEqual(res.headers.location, loc, url);
+    }
+    assert.strictEqual((await hostReq(A, '/health', host)).statusCode, 200);
     const res = await hostReq(C, '/?sent=1', host);
     assert.strictEqual(res.statusCode, 301);
     assert.strictEqual(res.headers.location, 'https://www.sanyukti.com/?sent=1');
     assert.strictEqual((await hostReq(C, '/', 'www.sanyukti.com')).statusCode, 200);
     assert.strictEqual((await hostReq(C, '/', 'sanyukti.com')).statusCode, 200, 'apex is left to Render, no loop');
+    assert.strictEqual((await hostReq(D, '/admin', host)).statusCode, 200, 'REDIRECT_ONRENDER_HOST=false overrides the config flag');
   });
 
   test('no site URL: alternate hosts are not redirected', async () => {
