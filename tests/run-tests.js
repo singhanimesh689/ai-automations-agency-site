@@ -85,9 +85,9 @@ async function main() {
     assert.match(html, /name="formTs" value="\d{13}"/);
   });
 
-  test('v2 sections render: why me, more services, also for, service checkboxes, new types', async () => {
+  test('v2 sections render: why me, services, industries, service checkboxes, new types', async () => {
     const html = await (await fetch(A + '/')).text();
-    for (const t of ['Why work with us', 'More services', 'Coming soon', 'Also for', 'Free missed-enquiry check', 'Ask for a quote', 'Book a free check', 'href="/#services"', 'PG hostels', 'Real estate agents']) assert.ok(html.includes(t), t);
+    for (const t of ['Why work with us', 'id="services"', 'Coming soon', 'Who we work with', 'Free missed-enquiry check', 'Ask for a quote', 'Book a free check', 'href="/#services"', 'Salons and spas', 'Real estate']) assert.ok(html.includes(t), t);
     assert.match(html, /<fieldset[^>]*>\s*<legend>What do you need\?/);
     assert.strictEqual((html.match(/type="checkbox" name="services"/g) || []).length, 10);
     for (const t of ['Salon', 'Restaurant', 'Real estate', 'CA firm', 'PG hostel', 'Gym', 'Other']) assert.ok(html.includes(`<option value="${t}">`), t);
@@ -295,11 +295,54 @@ async function main() {
     assert.ok((await res.json()).error);
   });
 
-  test('v3: featured AI integration card and new why point render', async () => {
+  test('v3: flagship AI integration card and new why point render', async () => {
     const html = await (await fetch(A + '/')).text();
-    for (const t of ['AI integration for your business', 'from ₹2,000', 'Workflow audit', 'Monthly support', 'Ask about AI integration', 'We learn how you work', 'A DIY tool can&#39;t.']) assert.ok(html.includes(t), t);
-    assert.ok(html.indexOf('class="card featured"') < html.indexOf('class="service-group"'), 'featured card sits above the service groups');
+    for (const t of ['AI integration and workflow automation', 'Flagship', 'from ₹2,000', 'Workflow audit', 'Monthly support', 'Ask about AI integration', 'We learn how you work', 'A DIY tool can&#39;t.']) assert.ok(html.includes(t), t);
+    const cards = [...html.matchAll(/<article class="card svc-card" id="svc-([\w-]+)"/g)].map((m) => m[1]);
+    assert.strictEqual(cards[0], 'ai-integration', 'flagship card comes first in the services grid');
     assert.match(html, /<a class="btn btn-primary" href="#book">Ask about AI integration<\/a>/);
+  });
+
+  test('v5: hero, title and meta reposition the business', async () => {
+    const html = await (await fetch(A + '/')).text();
+    assert.match(html, /<h1>AI automation and integration for <span class="accent">growing businesses<\/span><\/h1>/);
+    assert.ok(html.includes('<title>AI automation and integration for growing businesses | Sanyukti</title>'));
+    for (const re of [/<meta name="description" content="([^"]*)"/, /<meta property="og:description" content="([^"]*)"/, /<meta name="twitter:description" content="([^"]*)"/]) {
+      const d = html.match(re)[1];
+      for (const w of ['AI automation', 'integration', 'chatbots', 'WhatsApp', 'websites', 'software', 'Bangalore']) assert.ok(d.includes(w), `${re} ${w}`);
+    }
+    assert.ok(!html.includes('Never miss an'), 'old chatbot-only headline gone');
+    for (const t of ['Workflow automation', 'Custom software', 'Google profile &amp; reviews']) assert.ok(html.includes(`<b>${t}</b>`), t);
+    for (const t of ['Book a free demo', 'Try the live demo', 'Replies in']) assert.ok(html.includes(t), t);
+  });
+
+  test('v5: services grid has 7 equal cards; add-ons stay visible', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const sec = html.slice(html.indexOf('id="services"'), html.indexOf('id="industries"'));
+    const NAMES = ['AI integration and workflow automation', 'AI chatbots for website and WhatsApp', 'AI phone receptionist and missed-call follow-up', 'Websites and landing pages', 'Custom software and owner dashboards', 'Google Business Profile and reviews', 'Ads and lead generation'];
+    for (const n of NAMES) assert.ok(sec.includes(`<h3>${n}</h3>`), n);
+    assert.strictEqual((sec.match(/<article class="card svc-card"/g) || []).length, 7, 'all cards share one class');
+    for (const t of ['Coming soon', '₹1,500 setup + ₹500/month', 'Instagram DM auto-replies', 'Google review requests', 'Add-ons from ₹500/month.']) assert.ok(sec.includes(t), t);
+  });
+
+  test('v5: industries grid lists 9 example industries and the tailor line', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const sec = html.slice(html.indexOf('id="industries"'), html.indexOf('id="problems"'));
+    const IND = ['Gyms and fitness', 'Clinics and healthcare', 'Coaching and education', 'Salons and spas', 'Restaurants and cafes', 'Real estate', 'Retail and D2C', 'Professional services (CA, legal, consultants)', 'Manufacturing and local services'];
+    for (const n of IND) assert.ok(sec.includes(`<h3>${n}</h3>`), n);
+    assert.strictEqual((sec.match(/<li class="ind">/g) || []).length, 9);
+    assert.ok(sec.includes('Don&#39;t see your industry? We tailor to your workflow.'));
+    assert.ok(sec.includes('It never gives medical advice.'), 'clinic note kept');
+    assert.ok(html.includes('href="/#industries"'));
+  });
+
+  test('v5: pricing is labelled as chatbot plans with the per-project note', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const sec = html.slice(html.indexOf('id="pricing"'), html.indexOf('</section>', html.indexOf('id="pricing"')));
+    assert.ok(sec.includes('<h2 id="pricing-h">Chatbot plans</h2>'));
+    assert.ok(sec.includes('<span class="pill">Pricing</span>'));
+    assert.ok(sec.includes('Automation, integration, websites and software are quoted per project. Ask for a quote.'));
+    assert.strictEqual((sec.match(/<article class="tier/g) || []).length, 3);
   });
 
   test('v3: AI integration form option accepted and saved', async () => {

@@ -5,9 +5,9 @@
   "legalEntity": "GrowCentrik Technologies LLP",
   "copyrightYear": 2026,
   "city": "Bangalore",
-  "tagline": "AI chatbots and automations for gyms, clinics and coaching centres in Bangalore.",
+  "tagline": "AI automation and integration for growing businesses in Bangalore.",
   "siteUrl": "",
-  "metaDescription": "AI chatbots, WhatsApp automation and AI integration for small businesses in Bangalore: gyms, clinics and coaching centres. Plus websites, Google Business Profile help and simple management software. Instant replies 24/7 in English, Hindi, Hinglish and Kannada.",
+  "metaDescription": "AI automation and integration for growing businesses in Bangalore: workflow automation, AI chatbots and WhatsApp automation, websites, custom software, Google Business Profile help and simple management software. Chatbots reply 24/7 in English, Hindi, Hinglish and Kannada.",
   "contact": {
     "phone": "",
     "whatsapp": "",
@@ -24,12 +24,19 @@
     "Hinglish",
     "Kannada"
   ],
+  "heroServices": [
+    "Workflow automation",
+    "AI integration",
+    "Websites",
+    "Custom software",
+    "Google profile & reviews"
+  ],
   "problems": [
     {
       "icon": "moon",
       "title": "Missed enquiries",
       "pain": "Messages that come in late at night or in your busy hours go unanswered.",
-      "fix": "The bot replies in seconds, any time, and saves the person's details for you."
+      "fix": "An AI chatbot replies in seconds, any time, and saves the person's details for you."
     },
     {
       "icon": "calendar",
@@ -65,22 +72,22 @@
   "steps": [
     {
       "title": "Free 20-minute chat",
-      "text": "We talk about your business, your customers and the questions you get every day."
+      "text": "We talk about your business, your customers and the work that eats up your team's time."
     },
     {
-      "title": "We set up your bot",
-      "text": "We add your prices, timings and FAQs, so it answers the way you would."
+      "title": "We design and set it up",
+      "text": "We plan it around how you work, then build it with your prices, timings, data and the tools you already use."
     },
     {
       "title": "It goes live",
-      "text": "On your website and/or WhatsApp. Enquiries and bookings land on your simple owner page."
+      "text": "On your website, WhatsApp or the systems you already use. Enquiries, bookings and reports land where you can see them."
     },
     {
       "title": "You stay in control",
-      "text": "You review, we tweak. When the bot is unsure, it hands over to you."
+      "text": "You review, we tweak. When the AI is unsure, it hands over to you."
     }
   ],
-  "stepsNote": "You can try it with your own details before you pay.",
+  "stepsNote": "With a chatbot, you can try it with your own details before you pay.",
   "whyMe": {
     "title": "Why work with us",
     "intro": "You deal with one team that knows your business and answers your messages.",
@@ -88,7 +95,7 @@
       {
         "icon": "person",
         "title": "One team for everything",
-        "text": "Your bot, software, Google profile and ads, on one WhatsApp number and one monthly bill."
+        "text": "Chatbots, automations, websites, software, Google profile and ads, from one team on one WhatsApp number."
       },
       {
         "icon": "tool",
@@ -97,8 +104,8 @@
       },
       {
         "icon": "store",
-        "title": "Ready for your trade",
-        "text": "Setups built around gyms, clinics and coaching centres."
+        "title": "Built around your workflow",
+        "text": "Set up around how your business really runs, whatever your industry."
       },
       {
         "icon": "pin",
@@ -137,43 +144,115 @@
       "button": "Book a free check"
     }
   },
-  "niches": [
-    {
-      "id": "gyms",
-      "name": "Gyms",
-      "solutions": [
-        "Free-trial booking",
-        "Class booking",
-        "Diet and workout FAQ bot",
-        "Personal-training offers to active members",
-        "Renewal reminders"
-      ],
-      "note": ""
-    },
-    {
-      "id": "clinics",
-      "name": "Clinics",
-      "solutions": [
-        "Appointment booking and reminders",
-        "Patient recall (\"your 6-month check-up is due\")",
-        "Sending reports and prescriptions on WhatsApp",
-        "Pre-visit intake forms"
-      ],
-      "note": "The bot only shares opening hours, fees and booking details. It never gives medical advice."
-    },
-    {
-      "id": "coaching",
-      "name": "Coaching centres",
-      "solutions": [
-        "Admission enquiries",
-        "Demo-class booking",
-        "Fee reminders with a payment link",
-        "Parent updates (attendance and test scores)",
-        "A doubt-solving bot trained on your own notes (premium add-on)"
-      ],
-      "note": ""
-    }
-  ],
+  "services": {
+    "pill": "Services",
+    "title": "AI, automation and software for your business",
+    "intro": "Seven ways we help growing businesses save time and win more customers. Pick one or combine them.",
+    "comingSoonLabel": "Coming soon",
+    "quoteNote": "Automation, integration, websites and software are quoted per project. Ask for a quote.",
+    "items": [
+      {
+        "id": "ai-integration",
+        "icon": "spark",
+        "label": "Flagship",
+        "title": "AI integration and workflow automation",
+        "text": "We find the repetitive work eating your team's time, then build AI into the tools you already use: WhatsApp, Excel and Google Sheets, Tally, booking software and forms.",
+        "points": [
+          { "text": "Workflow audit: half a day at your business, then a short plan with costs", "note": "from ₹2,000" },
+          { "text": "Build: paper registers into a searchable system, auto-drafted replies, a staff Q&A bot, automatic invoices and daily summaries" },
+          { "text": "Monthly support: we maintain it, train your staff and keep improving it" }
+        ],
+        "priceLabel": "Audit from ₹2,000",
+        "button": "Ask about AI integration"
+      },
+      {
+        "id": "chatbots",
+        "icon": "chat",
+        "title": "AI chatbots for website and WhatsApp",
+        "text": "Instant replies to enquiries, 24/7, in English, Hindi, Hinglish and Kannada.",
+        "points": [
+          { "text": "Answers from your own prices, timings and FAQs" },
+          { "text": "Books trials, appointments and visits" },
+          { "text": "Every enquiry saved to your owner page" }
+        ],
+        "priceLabel": "See chatbot plans",
+        "priceHref": "#pricing"
+      },
+      {
+        "id": "phone",
+        "icon": "phone",
+        "title": "AI phone receptionist and missed-call follow-up",
+        "text": "Callers you can't pick up still get an answer.",
+        "points": [
+          { "text": "Missed-call auto-reply on WhatsApp", "note": "₹1,500 setup + ₹500/month" },
+          { "text": "AI phone receptionist: answers calls, shares your timings and prices, and takes bookings", "soon": true }
+        ],
+        "priceLabel": "Ask for a quote"
+      },
+      {
+        "id": "websites",
+        "icon": "layout",
+        "title": "Websites and landing pages",
+        "text": "A clear, fast site with booking built in.",
+        "points": [
+          { "text": "Landing pages for your offers and ads" },
+          { "text": "Booking and enquiry forms" },
+          { "text": "Your chatbot built in, if you want it" }
+        ],
+        "priceLabel": "Ask for a quote"
+      },
+      {
+        "id": "software",
+        "icon": "grid",
+        "title": "Custom software and owner dashboards",
+        "text": "Simple tools, built around how you work.",
+        "points": [
+          { "text": "Memberships, appointments, batches, fees and attendance" },
+          { "text": "Your enquiries and bookings in one place" },
+          { "text": "A weekly summary on WhatsApp" }
+        ],
+        "priceLabel": "Ask for a quote"
+      },
+      {
+        "id": "google",
+        "icon": "search",
+        "title": "Google Business Profile and reviews",
+        "text": "We set up your profile and keep it up to date.",
+        "points": [
+          { "text": "Correct timings, photos and services" },
+          { "text": "Review requests sent at the right moment" }
+        ],
+        "priceLabel": "Ask for a quote"
+      },
+      {
+        "id": "ads",
+        "icon": "mega",
+        "title": "Ads and lead generation",
+        "text": "Meta and Google ads set up and looked after. Ad spend is paid by you.",
+        "points": [
+          { "text": "Landing pages that turn clicks into enquiries" },
+          { "text": "New leads answered in seconds by your chatbot" }
+        ],
+        "priceLabel": "Ask for a quote"
+      }
+    ]
+  },
+  "industries": {
+    "title": "Who we work with",
+    "intro": "Examples of businesses we can help, not a client list. Every setup is tailored to how you work.",
+    "outro": "Don't see your industry? We tailor to your workflow.",
+    "items": [
+      { "icon": "dumbbell", "name": "Gyms and fitness", "text": "Free-trial booking, class booking and renewal reminders." },
+      { "icon": "heart", "name": "Clinics and healthcare", "text": "Appointment booking, reminders and patient recall.", "note": "The bot only shares opening hours, fees and booking details. It never gives medical advice." },
+      { "icon": "book", "name": "Coaching and education", "text": "Admission enquiries, demo classes, fee reminders and parent updates." },
+      { "icon": "scissors", "name": "Salons and spas", "text": "Appointment booking, reminders and review requests." },
+      { "icon": "cup", "name": "Restaurants and cafes", "text": "Table bookings, menu and timing questions." },
+      { "icon": "home", "name": "Real estate", "text": "Reply to property enquiries and book site visits." },
+      { "icon": "bag", "name": "Retail and D2C", "text": "Product and order questions on WhatsApp and Instagram." },
+      { "icon": "briefcase", "name": "Professional services (CA, legal, consultants)", "text": "Client document and deadline questions, and intake forms." },
+      { "icon": "factory", "name": "Manufacturing and local services", "text": "Quotes, job tracking and paperwork turned into simple systems." }
+    ]
+  },
   "addOns": {
     "title": "Add-ons",
     "summary": "Add-ons from ₹500/month.",
@@ -263,127 +342,22 @@
     "label": "Limited to the first few clients",
     "text": "We're taking on our first few clients and offering pilot pricing: ₹10,000–15,000 one-time for the first 2–3 clients, in return for honest feedback and, only if you are happy, permission to say you're a client."
   },
-  "moreServices": {
-    "title": "More services",
-    "intro": "We can also help with the rest of your online side.",
-    "defaultPriceLabel": "Ask for a quote",
-    "comingSoonLabel": "Coming soon",
-    "featured": {
-      "label": "Featured",
-      "title": "AI integration for your business",
-      "intro": "We work with you on-site to find the repetitive work eating your team's time, then build AI into the tools you already use: WhatsApp, Excel and Google Sheets, Tally, booking software and forms.",
-      "steps": [
-        {
-          "title": "Workflow audit",
-          "text": "Half a day at your business, then a short plan with costs.",
-          "priceLabel": "from ₹2,000"
-        },
-        {
-          "title": "Build",
-          "text": "For example: turning paper registers into a searchable system, auto-drafted replies and reminders, a staff Q&A bot on your own documents, automatic invoices and daily summaries.",
-          "priceLabel": ""
-        },
-        {
-          "title": "Monthly support",
-          "text": "We maintain it, train your staff and keep improving it.",
-          "priceLabel": "Ask for a quote"
-        }
-      ],
-      "button": "Ask about AI integration"
-    },
-    "groups": [
-      {
-        "title": "Get found and get bookings",
-        "items": [
-          {
-            "title": "Websites and landing pages",
-            "text": "A clear, fast site with booking built in.",
-            "priceLabel": "",
-            "icon": "layout"
-          },
-          {
-            "title": "Google Business Profile",
-            "text": "We set up your profile and keep it up to date.",
-            "priceLabel": "",
-            "icon": "search"
-          },
-          {
-            "title": "Local ads help",
-            "text": "Meta and Google ads set up and looked after. Ad spend is paid by you.",
-            "priceLabel": "",
-            "icon": "mega"
-          }
-        ]
-      },
-      {
-        "title": "Run the business",
-        "items": [
-          {
-            "title": "Simple management software",
-            "text": "Simple tools, built around how you work, to manage:",
-            "priceLabel": "",
-            "icon": "grid",
-            "subItems": [
-              "Gyms: memberships and attendance",
-              "Clinics: appointments and records",
-              "Coaching centres: batches, fees and attendance"
-            ]
-          },
-          {
-            "title": "Owner dashboard",
-            "text": "Your enquiries and bookings in one place, with a weekly summary on WhatsApp.",
-            "priceLabel": "",
-            "icon": "chart"
-          }
-        ]
-      },
-      {
-        "title": "Grow",
-        "items": [
-          {
-            "title": "AI phone receptionist",
-            "text": "Answers calls, shares your timings and prices, and takes bookings.",
-            "priceLabel": "",
-            "icon": "phone",
-            "comingSoon": true
-          }
-        ]
-      }
-    ]
-  },
-  "alsoFor": {
-    "title": "Also for",
-    "items": [
-      {
-        "name": "Salons",
-        "text": "Appointment booking and reminders."
-      },
-      {
-        "name": "Restaurants",
-        "text": "Table bookings, menu and timing questions."
-      },
-      {
-        "name": "Real estate agents",
-        "text": "Reply to property enquiries and book site visits."
-      },
-      {
-        "name": "CA firms",
-        "text": "Handle client document and deadline questions."
-      },
-      {
-        "name": "PG hostels",
-        "text": "Answer availability and price questions and book visits."
-      }
-    ]
-  },
   "about": [
-    "Sanyukti was founded by Animesh Singh, a full stack developer in Bangalore. We build AI chatbots, automations and simple software for small businesses using Node.js, Express, React and MongoDB.",
+    "Sanyukti was founded by Animesh Singh, a full stack developer in Bangalore. We build AI automations and integrations, chatbots, websites and custom software for growing businesses, using Node.js, Express, React and MongoDB.",
     "We're starting out, so our first few clients get founding prices and our full attention. You deal with us directly, from the first chat to every tweak after launch."
   ],
   "faq": [
     {
+      "q": "Do you only build chatbots?",
+      "a": "No. Chatbots are one part of what we do. We also automate workflows, plug AI into the tools you already use (WhatsApp, Excel and Google Sheets, Tally, booking software and forms), and build websites, custom software and owner dashboards. We help with Google Business Profile, reviews and ads too."
+    },
+    {
+      "q": "Do you only work with gyms, clinics and coaching centres?",
+      "a": "No. Our live demo is a fictional gym, but we tailor our work to any business with repetitive work or customer enquiries, from salons and restaurants to real estate, retail, professional services and manufacturing."
+    },
+    {
       "q": "Do I need a technical person?",
-      "a": "No. We set everything up and look after it. You just tell us about your business and check your owner page."
+      "a": "No. We set everything up and look after it. You just tell us about your business and how you work."
     },
     {
       "q": "What if the bot doesn't know the answer?",
@@ -399,7 +373,7 @@
     },
     {
       "q": "How long does set-up take?",
-      "a": "We aim for about a week once we have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps."
+      "a": "A chatbot takes about a week once we have your prices, timings and FAQs. WhatsApp can take a little longer because of Meta's approval steps. Automations, websites and software depend on the project, and we agree a timeline with you before we start."
     },
     {
       "q": "What does WhatsApp need?",
