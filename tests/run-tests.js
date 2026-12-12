@@ -93,9 +93,9 @@ async function main() {
     assert.ok(!/href="(tel:|mailto:|https:\/\/wa\.me\/)"/.test(html), 'empty contact link');
     assert.ok(!/tel:|mailto:|wa\.me/.test(html), 'contact links shown although config is empty');
     // Server A has SITE_URL=https://example.test/, but config siteUrl wins.
-    assert.ok(html.includes('<link rel="canonical" href="https://sanyukti.com/">'));
-    assert.ok(html.includes('<meta property="og:url" content="https://sanyukti.com/">'));
-    assert.ok(html.includes('<meta property="og:image" content="https://sanyukti.com/img/og-image.png">'));
+    assert.ok(html.includes('<link rel="canonical" href="https://www.sanyukti.com/">'));
+    assert.ok(html.includes('<meta property="og:url" content="https://www.sanyukti.com/">'));
+    assert.ok(html.includes('<meta property="og:image" content="https://www.sanyukti.com/img/og-image.png">'));
     assert.ok(!html.includes('example.test'), 'SITE_URL env must not override config siteUrl');
     const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
     assert.strictEqual(blocks.length, 2);
@@ -232,7 +232,7 @@ async function main() {
     const css = await (await fetch(A + '/styles.css')).text();
     for (const s of [html, css]) assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(s), 'Google Fonts reference');
     assert.ok(!/url\(\s*["']?https?:/i.test(css), 'external url() in CSS');
-    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'sanyukti.com']);
+    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'www.sanyukti.com']);
     for (const m of html.matchAll(/\b(?:src|href)="(https?:\/\/[^"]+)"/g)) assert.ok(ALLOWED_HOSTS.has(new URL(m[1]).host), m[1]);
     for (const f of ['latin', 'latin-ext']) {
       const res = await fetch(`${A}/fonts/plus-jakarta-sans-${f}.woff2`);
@@ -255,8 +255,8 @@ async function main() {
     const sm = await fetch(A + '/sitemap.xml');
     assert.strictEqual(sm.status, 200);
     const smText = await sm.text();
-    assert.ok(smText.includes('<loc>https://sanyukti.com/</loc>') && smText.includes('<loc>https://sanyukti.com/privacy</loc>'));
-    assert.match(robots, /^Sitemap: https:\/\/sanyukti\.com\/sitemap\.xml$/m);
+    assert.ok(smText.includes('<loc>https://www.sanyukti.com/</loc>') && smText.includes('<loc>https://www.sanyukti.com/privacy</loc>'));
+    assert.match(robots, /^Sitemap: https:\/\/www\.sanyukti\.com\/sitemap\.xml$/m);
     const smB = await (await fetch(B + '/sitemap.xml')).text();
     assert.ok(smB.includes('<urlset') && !smB.includes('<loc>'));
     assert.deepStrictEqual(await (await fetch(A + '/health')).json(), { ok: true, storage: 'file' });
@@ -267,24 +267,24 @@ async function main() {
   });
 
   // ---------- host redirects ----------
-  test('alternate hosts 301 to https://sanyukti.com with same path and query (GET and HEAD)', async () => {
-    for (const host of ['www.sanyukti.com', 'sanyukti.in', 'www.sanyukti.in', 'WWW.Sanyukti.IN:443']) {
+  test('alternate hosts 301 to https://www.sanyukti.com with same path and query (GET and HEAD)', async () => {
+    for (const host of ['sanyukti.in', 'www.sanyukti.in', 'WWW.Sanyukti.IN:443']) {
       for (const method of ['GET', 'HEAD']) {
         const res = await hostReq(A, '/privacy?x=1&y=two', host, { method });
         assert.strictEqual(res.statusCode, 301, `${method} ${host}`);
-        assert.strictEqual(res.headers.location, 'https://sanyukti.com/privacy?x=1&y=two', `${method} ${host}`);
+        assert.strictEqual(res.headers.location, 'https://www.sanyukti.com/privacy?x=1&y=two', `${method} ${host}`);
       }
     }
-    const admin = await hostReq(A, '/admin', 'www.sanyukti.com');
+    const admin = await hostReq(A, '/admin', 'sanyukti.in');
     assert.strictEqual(admin.statusCode, 301);
-    assert.strictEqual(admin.headers.location, 'https://sanyukti.com/admin');
+    assert.strictEqual(admin.headers.location, 'https://www.sanyukti.com/admin');
   });
 
   test('canonical host, localhost, unknown hosts, /health and POST are not redirected', async () => {
-    for (const host of ['sanyukti.com', 'localhost', '127.0.0.1', 'other.example']) assert.strictEqual((await hostReq(A, '/', host)).statusCode, 200, host);
-    for (const host of ['www.sanyukti.com', 'sanyukti.in', 'foo.onrender.com']) assert.strictEqual((await hostReq(C, '/health', host)).statusCode, 200, host);
+    for (const host of ['www.sanyukti.com', 'sanyukti.com', 'localhost', '127.0.0.1', 'other.example']) assert.strictEqual((await hostReq(A, '/', host)).statusCode, 200, host);
+    for (const host of ['www.sanyukti.com', 'sanyukti.com', 'sanyukti.in', 'foo.onrender.com']) assert.strictEqual((await hostReq(C, '/health', host)).statusCode, 200, host);
     const body = JSON.stringify(enquiry({ name: 'Alt Host Post' }));
-    const res = await hostReq(A, '/api/enquiries', 'www.sanyukti.com', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'X-Forwarded-For': freshIp() }, body });
+    const res = await hostReq(A, '/api/enquiries', 'sanyukti.in', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body), 'X-Forwarded-For': freshIp() }, body });
     assert.strictEqual(res.statusCode, 200);
     assert.ok(stored().some((e) => e.name === 'Alt Host Post'));
   });
@@ -294,12 +294,13 @@ async function main() {
     for (const url of ['/', '/admin', '/api/admin/status']) assert.strictEqual((await hostReq(A, url, host)).statusCode, 200, url);
     const res = await hostReq(C, '/?sent=1', host);
     assert.strictEqual(res.statusCode, 301);
-    assert.strictEqual(res.headers.location, 'https://sanyukti.com/?sent=1');
-    assert.strictEqual((await hostReq(C, '/', 'sanyukti.com')).statusCode, 200);
+    assert.strictEqual(res.headers.location, 'https://www.sanyukti.com/?sent=1');
+    assert.strictEqual((await hostReq(C, '/', 'www.sanyukti.com')).statusCode, 200);
+    assert.strictEqual((await hostReq(C, '/', 'sanyukti.com')).statusCode, 200, 'apex is left to Render, no loop');
   });
 
   test('no site URL: alternate hosts are not redirected', async () => {
-    assert.strictEqual((await hostReq(B, '/', 'www.sanyukti.com')).statusCode, 200);
+    assert.strictEqual((await hostReq(B, '/', 'sanyukti.in')).statusCode, 200);
   });
 
   // ---------- enquiries ----------

@@ -28,13 +28,16 @@ if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PRO
 
 // ---------- alternate hosts -> canonical domain ----------
 const CANONICAL_HOST = site.siteUrl ? new URL(site.siteUrl).hostname.toLowerCase() : '';
-const REDIRECT_HOSTS = new Set((site.redirectHosts || []).map((h) => String(h).toLowerCase()));
+// The canonical host and its apex/www twin are never redirected by the app: Render's edge redirects between
+// them (apex -> www), and redirecting back from here would create a loop.
+const TWIN_HOST = CANONICAL_HOST.startsWith('www.') ? CANONICAL_HOST.slice(4) : 'www.' + CANONICAL_HOST;
+const REDIRECT_HOSTS = new Set((site.redirectHosts || []).map((h) => String(h).toLowerCase()).filter((h) => h !== CANONICAL_HOST && h !== TWIN_HOST));
 const envOnrender = process.env.REDIRECT_ONRENDER_HOST;
 const REDIRECT_ONRENDER = envOnrender === undefined || envOnrender === '' ? site.redirectOnrenderHost === true : ['true', '1'].includes(envOnrender.toLowerCase());
 app.use((req, res, next) => {
   if (!CANONICAL_HOST || req.path === '/health' || (req.method !== 'GET' && req.method !== 'HEAD')) return next();
   const host = String(req.hostname || '').toLowerCase();
-  if (host === CANONICAL_HOST) return next();
+  if (host === CANONICAL_HOST || host === TWIN_HOST) return next();
   if (REDIRECT_HOSTS.has(host) || (REDIRECT_ONRENDER && host.endsWith('.onrender.com'))) return res.redirect(301, site.siteUrl + req.originalUrl);
   next();
 });
