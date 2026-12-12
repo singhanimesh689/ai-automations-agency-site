@@ -135,6 +135,42 @@ async function main() {
     assert.strictEqual(status.brandName, 'Zebra Test Brand');
   });
 
+  test('legal footer on every page; privacy names the operator; rebrand swaps the brand line', async () => {
+    const COPY = '© 2026 GrowCentrik Technologies LLP. All rights reserved.';
+    const BRAND = 'Sanyukti is a brand of GrowCentrik Technologies LLP.';
+    for (const url of ['/', '/privacy', '/no-such-page']) {
+      const html = await (await fetch(A + url)).text();
+      assert.ok(html.includes(COPY), `${url} copyright`);
+      assert.ok(html.includes(BRAND), `${url} brand line`);
+      assert.ok(html.includes('Demo business shown on this site is fictional.'), `${url} fictional note`);
+    }
+    const priv = await (await fetch(A + '/privacy')).text();
+    assert.match(priv, /is a brand of GrowCentrik Technologies LLP, which operates this site and is the party responsible/);
+    const bHtml = await (await fetch(B + '/')).text();
+    assert.ok(bHtml.includes('Zebra Test Brand is a brand of GrowCentrik Technologies LLP.'));
+    assert.ok(bHtml.includes(COPY));
+    const ld = [...(await (await fetch(A + '/')).text()).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').parentOrganization.legalName, 'GrowCentrik Technologies LLP');
+  });
+
+  test('no external font/CDN requests; self-hosted font served; demo links and fictional label present', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const css = await (await fetch(A + '/styles.css')).text();
+    for (const s of [html, css]) assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(s), 'Google Fonts reference');
+    assert.ok(!/url\(\s*["']?https?:/i.test(css), 'external url() in CSS');
+    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'example.test']);
+    for (const m of html.matchAll(/\b(?:src|href)="(https?:\/\/[^"]+)"/g)) assert.ok(ALLOWED_HOSTS.has(new URL(m[1]).host), m[1]);
+    for (const f of ['latin', 'latin-ext']) {
+      const res = await fetch(`${A}/fonts/plus-jakarta-sans-${f}.woff2`);
+      assert.strictEqual(res.status, 200, f);
+    }
+    assert.ok(html.includes('href="https://ironpulse-gym-demo.onrender.com/whatsapp-demo"'), 'WhatsApp demo link');
+    assert.ok(html.includes('href="https://ironpulse-gym-demo.onrender.com"'), 'web demo link');
+    assert.ok((html.match(/Fictional gym - not a real client/g) || []).length >= 2, 'fictional label in hero and demo section');
+    assert.strictEqual((html.match(/<details/g) || []).length, alt.faq.length, 'all FAQ items');
+    assert.ok(!/<style[\s>]/i.test(html) && !/<script(?![^>]*(src=|application\/ld\+json))/i.test(html), 'no inline style/script blocks');
+  });
+
   test('/privacy, /robots.txt, /sitemap.xml, /health, 404', async () => {
     const priv = await fetch(A + '/privacy');
     assert.strictEqual(priv.status, 200);

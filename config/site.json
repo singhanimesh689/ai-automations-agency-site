@@ -2,6 +2,8 @@
   "brandName": "Sanyukti",
   "shortName": "Sanyukti",
   "founderName": "Animesh Singh",
+  "legalEntity": "GrowCentrik Technologies LLP",
+  "copyrightYear": 2026,
   "city": "Bangalore",
   "tagline": "AI chatbots and automations for gyms, clinics and coaching centres in Bangalore.",
   "siteUrl": "",
@@ -263,7 +265,7 @@
   },
   "moreServices": {
     "title": "More services",
-    "intro": "Chatbots are the start. We can also help with the rest of your online side.",
+    "intro": "We can also help with the rest of your online side.",
     "defaultPriceLabel": "Ask for a quote",
     "comingSoonLabel": "Coming soon",
     "featured": {
@@ -296,17 +298,20 @@
           {
             "title": "Websites and landing pages",
             "text": "A clear, fast site with booking built in.",
-            "priceLabel": ""
+            "priceLabel": "",
+            "icon": "layout"
           },
           {
             "title": "Google Business Profile",
             "text": "We set up your profile and keep it up to date.",
-            "priceLabel": ""
+            "priceLabel": "",
+            "icon": "search"
           },
           {
             "title": "Local ads help",
             "text": "Meta and Google ads set up and looked after. Ad spend is paid by you.",
-            "priceLabel": ""
+            "priceLabel": "",
+            "icon": "mega"
           }
         ]
       },
@@ -317,6 +322,7 @@
             "title": "Simple management software",
             "text": "Simple tools, built around how you work, to manage:",
             "priceLabel": "",
+            "icon": "grid",
             "subItems": [
               "Gyms: memberships and attendance",
               "Clinics: appointments and records",
@@ -326,7 +332,8 @@
           {
             "title": "Owner dashboard",
             "text": "Your enquiries and bookings in one place, with a weekly summary on WhatsApp.",
-            "priceLabel": ""
+            "priceLabel": "",
+            "icon": "chart"
           }
         ]
       },
@@ -337,6 +344,7 @@
             "title": "AI phone receptionist",
             "text": "Answers calls, shares your timings and prices, and takes bookings.",
             "priceLabel": "",
+            "icon": "phone",
             "comingSoon": true
           }
         ]
