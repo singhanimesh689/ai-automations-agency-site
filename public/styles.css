@@ -84,6 +84,7 @@ main:focus { outline: none; }
 .header-inner { display: flex; align-items: center; gap: var(--s5); min-height: 72px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; margin: 0 auto 0 0; font-weight: 800; font-size: 20px; color: var(--ink); letter-spacing: -.02em; text-decoration: none; }
 .brand:hover { color: var(--ink); }
+.brand-suffix { background: linear-gradient(135deg, #4f46e5, #2563eb); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .logo { height: 40px; width: auto; display: block; flex: none; }
 .nav { display: none; gap: var(--s6); font-size: 15px; font-weight: 600; }
 .nav a { color: var(--ink-2); text-decoration: none; padding: 6px 0; transition: color .15s; }

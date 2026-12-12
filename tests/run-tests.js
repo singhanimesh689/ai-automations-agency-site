@@ -48,6 +48,7 @@ async function main() {
   const altConfigFile = path.join(TMP, 'alt-site.json');
   const alt = JSON.parse(fs.readFileSync(path.join(ROOT, 'config', 'site.json'), 'utf8'));
   alt.brandName = 'Zebra Test Brand';
+  alt.displayName = 'Zebra Test Brand';
   alt.shortName = 'Zebra';
   alt.about = alt.about.map((p) => p.replaceAll('Sanyukti', alt.brandName));
   alt.contact = { phone: '+91 98765 00000', whatsapp: '+91 98765 00000', email: 'owner@example.test' };
@@ -160,11 +161,29 @@ async function main() {
     assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').parentOrganization.legalName, 'GrowCentrik Technologies LLP');
   });
 
-  test('header and footer brand use the Sanyukti mark', async () => {
-    const html = await (await fetch(A + '/')).text();
-    const header = html.match(/<header[\s\S]*?<\/header>/)[0];
-    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
-    for (const part of [header, footer]) assert.match(part, /<a class="brand" href="\/"><img class="logo" src="\/sanyukti-mark\.svg" alt="" aria-hidden="true"[^>]*>Sanyukti<\/a>/);
+  test('header and footer brand show the mark and "Sanyukti AI" with the suffix span', async () => {
+    for (const url of ['/', '/privacy', '/no-such-page']) {
+      const html = await (await fetch(A + url)).text();
+      const header = html.match(/<header[\s\S]*?<\/header>/)[0];
+      const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+      for (const part of [header, footer]) assert.match(part, /<a class="brand" href="\/"><img class="logo" src="\/sanyukti-mark\.svg" alt="" aria-hidden="true"[^>]*><span>Sanyukti <span class="brand-suffix">AI<\/span><\/span><\/a>/, url);
+    }
+    const bHtml = await (await fetch(B + '/')).text();
+    assert.match(bHtml, /<img class="logo"[^>]*>Zebra Test Brand<\/a>/, 'plain wordmark when displayName has no suffix');
+  });
+
+  test('titles and site name use the display name; legal lines keep the brand name', async () => {
+    for (const [url, title] of [['/', 'AI automation and integration for growing businesses'], ['/privacy', 'Privacy'], ['/no-such-page', 'Page not found']]) {
+      const html = await (await fetch(A + url)).text();
+      assert.ok(html.includes(`<title>${title} | Sanyukti AI</title>`), `${url} title`);
+      assert.ok(html.includes(`<meta property="og:title" content="${title} | Sanyukti AI">`), `${url} og:title`);
+      assert.ok(html.includes('<meta property="og:site_name" content="Sanyukti AI">'), `${url} og:site_name`);
+      assert.ok(html.includes('© 2026 GrowCentrik Technologies LLP. All rights reserved.'), `${url} copyright`);
+      assert.ok(html.includes('Sanyukti is a brand of GrowCentrik Technologies LLP.'), `${url} brand line`);
+      assert.ok(!html.includes('Sanyukti AI is a brand'), `${url} brand line uses display name`);
+    }
+    const ld = [...(await (await fetch(A + '/')).text()).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    assert.strictEqual(ld.find((d) => d['@type'] === 'ProfessionalService').name, 'Sanyukti');
   });
 
   test('favicon and manifest links on /, /privacy and 404', async () => {
@@ -184,7 +203,8 @@ async function main() {
       assert.match(res.headers.get('content-type'), re, url);
     }
     const mf = await (await fetch(A + '/site.webmanifest')).json();
-    assert.strictEqual(mf.name, 'Sanyukti');
+    assert.strictEqual(mf.name, 'Sanyukti AI');
+    assert.strictEqual(mf.short_name, 'Sanyukti');
     assert.deepStrictEqual(mf.icons.map((i) => i.src), ['/icon-192.png', '/icon-512.png', '/icon-maskable-512.png']);
   });
 
@@ -347,7 +367,7 @@ async function main() {
   test('v5: hero, title and meta reposition the business', async () => {
     const html = await (await fetch(A + '/')).text();
     assert.match(html, /<h1>AI automation and integration for <span class="accent">growing businesses<\/span><\/h1>/);
-    assert.ok(html.includes('<title>AI automation and integration for growing businesses | Sanyukti</title>'));
+    assert.ok(html.includes('<title>AI automation and integration for growing businesses | Sanyukti AI</title>'));
     for (const re of [/<meta name="description" content="([^"]*)"/, /<meta property="og:description" content="([^"]*)"/, /<meta name="twitter:description" content="([^"]*)"/]) {
       const d = html.match(re)[1];
       for (const w of ['AI automation', 'integration', 'chatbots', 'WhatsApp', 'websites', 'software', 'Bangalore']) assert.ok(d.includes(w), `${re} ${w}`);
