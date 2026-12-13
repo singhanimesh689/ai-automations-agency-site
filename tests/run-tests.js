@@ -85,7 +85,38 @@ async function main() {
     const css = await (await fetch(A + '/styles.css')).text();
     assert.match(css, /@media\s*\(\s*min-width:\s*1081px\s*\)\s*\{[^@]*?\.hero-grid\s*\{[^}]*align-items:\s*start/);
     const html = await (await fetch(A + '/')).text();
-    assert.match(html, /<div class="cta-row">\s*<a[^>]*>Book a free demo[\s\S]*?<\/a>\s*<a[^>]*>[\s\S]*?Try the live demo<\/a>\s*<\/div>/);
+    assert.match(html, /<div class="cta-row">\s*<a[^>]*>Book a free demo[\s\S]*?<\/a>\s*<span class="demo-picker"><a[^>]*>[\s\S]*?Try the live demo<svg[^>]*><path[^>]*\/><\/svg><\/a><div class="demo-panel"[\s\S]*?<\/div><\/span>\s*<\/div>/);
+  });
+
+  test('demo picker: 3 triggers fall back to #demo; 3 hidden panels list both demos; footer untouched', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const r = cfg.restaurantDemo;
+    const ids = ['demo-menu-header', 'demo-menu-hero', 'demo-menu-final'];
+    const hrefs = { 'demo-menu-header': '/#demo', 'demo-menu-hero': '#demo', 'demo-menu-final': '#demo' };
+    for (const id of ids) {
+      assert.match(html, new RegExp(`<a class="demo-trigger[^"]*" href="${hrefs[id]}" aria-controls="${id}">`), id);
+      const panels = [...html.matchAll(new RegExp(`<div class="demo-panel" id="${id}" hidden>([\\s\\S]*?)</div>`, 'g'))];
+      assert.strictEqual(panels.length, 1, `${id} unique`);
+      const p = panels[0][1];
+      for (const s of [`href="${cfg.demo.webUrl}" rel="noopener"`, `href="${r.customerUrl}" rel="noopener"`, `href="${r.ownerUrl}" rel="noopener"`,
+        'Gym demo (IronPulse Fitness)', 'Restaurant demo (Swad Sangam)', 'Customer chat', 'Owner dashboard', 'Fictional gym', 'Fictional restaurant']) assert.ok(p.includes(s), `${id}: ${s}`);
+    }
+    assert.strictEqual((html.match(/class="demo-picker"/g) || []).length, 3);
+    assert.strictEqual(html.match(/<header[\s\S]*?<\/header>/)[0].match(/class="demo-picker"/g).length, 1, 'header has the picker');
+    const footer = html.match(/<footer[\s\S]*?<\/footer>/)[0];
+    assert.ok(footer.includes(`<a href="${cfg.demo.webUrl}" rel="noopener">Live demo</a>`), 'footer plain Live demo link');
+    assert.ok(!/demo-picker|demo-panel|aria-controls/.test(footer), 'no picker in footer');
+    // header picker on every page, with the same unique id
+    const priv = await (await fetch(A + '/privacy')).text();
+    assert.strictEqual((priv.match(/id="demo-menu-header"/g) || []).length, 1);
+    const js = html.match(/<script src="(\/app\.js\?v=[^"]+)"/)[1];
+    const appJs = await (await fetch(A + js)).text();
+    assert.ok(appJs.length > 0);
+    for (const s of ['.demo-picker', 'aria-expanded', "'Escape'", "'ArrowDown'", 'focusout', "classList.add('js')", "classList.add('up')", 'innerHeight']) assert.ok(appJs.includes(s), s);
+    // panels must not be clipped by the hero, and can open upwards
+    const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'styles.css'), 'utf8');
+    assert.ok(!/\.hero \{[^}]*overflow: hidden/.test(css), '.hero does not clip the demo panel');
+    assert.match(css, /\.demo-picker\.up \.demo-panel \{[^}]*bottom:/);
   });
 
   test('GET / renders brand, live demo, prices, no empty contact links, valid JSON-LD', async () => {

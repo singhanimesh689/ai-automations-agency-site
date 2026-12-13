@@ -1,3 +1,42 @@
+// Demo picker: the "Live demo" links become a disclosure listing the demos. Without JS they link to #demo.
+(() => {
+  'use strict';
+  document.documentElement.classList.add('js');
+  const pickers = [...document.querySelectorAll('.demo-picker')];
+  const parts = (p) => [p.querySelector('.demo-trigger'), p.querySelector('.demo-panel')];
+  const close = (p, focus) => {
+    const [t, panel] = parts(p);
+    if (panel.hidden) return;
+    panel.hidden = true;
+    t.setAttribute('aria-expanded', 'false');
+    if (focus) t.focus();
+  };
+  const open = (p, focusFirst) => {
+    pickers.forEach((o) => o !== p && close(o));
+    const [t, panel] = parts(p);
+    p.classList.remove('up');
+    panel.hidden = false;
+    // open upwards only if it overflows below and fits above
+    const r = panel.getBoundingClientRect();
+    if (r.bottom > innerHeight && t.getBoundingClientRect().top - r.height - 10 >= 0) p.classList.add('up');
+    t.setAttribute('aria-expanded', 'true');
+    if (focusFirst) panel.querySelector('a').focus();
+  };
+  for (const p of pickers) {
+    const [t, panel] = parts(p);
+    t.setAttribute('role', 'button');
+    t.setAttribute('aria-expanded', 'false');
+    t.addEventListener('click', (e) => { e.preventDefault(); panel.hidden ? open(p) : close(p); });
+    t.addEventListener('keydown', (e) => {
+      if (e.key === ' ') { e.preventDefault(); t.click(); } // role=button: Space activates like Enter
+      else if (e.key === 'ArrowDown') { e.preventDefault(); open(p, true); }
+    });
+    p.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); close(p, true); } });
+    p.addEventListener('focusout', (e) => { if (e.relatedTarget && !p.contains(e.relatedTarget)) close(p); });
+  }
+  document.addEventListener('click', (e) => pickers.forEach((p) => !p.contains(e.target) && close(p)));
+})();
+
 // Enquiry form: send via fetch with inline errors. Without JS the form posts normally.
 (() => {
   'use strict';

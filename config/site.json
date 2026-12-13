@@ -39,6 +39,7 @@
   },
   "restaurantDemo": {
     "name": "Swad Sangam Family Restaurant",
+    "shortName": "Swad Sangam",
     "customerUrl": "https://swad-sangam-restaurant-demo.onrender.com/whatsapp-demo",
     "ownerUrl": "https://swad-sangam-restaurant-demo.onrender.com/owner"
   },
