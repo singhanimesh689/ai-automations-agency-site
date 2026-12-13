@@ -368,7 +368,7 @@ async function main() {
   test('perf: screenshots use <picture> with webp sources that exist', async () => {
     const html = await (await fetch(A + '/')).text();
     const pics = [...html.matchAll(/<picture><source type="image\/webp" srcset="([^"]+)"><img src="([^"]+)" width="\d+" height="\d+" alt="[^"]+" loading="lazy" decoding="async"><\/picture>/g)];
-    assert.strictEqual(pics.length, 4);
+    assert.strictEqual(pics.length, 5); // 4 gym screenshots + restaurant card
     for (const [, webp, png] of pics) {
       assert.strictEqual(webp, png.replace(/\.png$/, '.webp'));
       const res = await fetch(A + webp);
@@ -396,7 +396,7 @@ async function main() {
     const css = await (await fetch(A + '/styles.css')).text();
     for (const s of [html, css]) assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(s), 'Google Fonts reference');
     assert.ok(!/url\(\s*["']?https?:/i.test(css), 'external url() in CSS');
-    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'www.sanyukti.com']);
+    const ALLOWED_HOSTS = new Set(['ironpulse-gym-demo.onrender.com', 'swad-sangam-restaurant-demo.onrender.com', 'www.sanyukti.com']);
     for (const m of html.matchAll(/\b(?:src|href)="(https?:\/\/[^"]+)"/g)) assert.ok(ALLOWED_HOSTS.has(new URL(m[1]).host), m[1]);
     for (const f of ['latin', 'latin-ext']) {
       const res = await fetch(`${A}/fonts/plus-jakarta-sans-${f}.woff2`);
@@ -407,6 +407,22 @@ async function main() {
     assert.ok((html.match(/Fictional gym - not a real client/g) || []).length >= 2, 'fictional label in hero and demo section');
     assert.strictEqual((html.match(/<details/g) || []).length, alt.faq.length, 'all FAQ items');
     assert.ok(!/<style[\s>]/i.test(html) && !/<script(?![^>]*(src=|application\/ld\+json))/i.test(html), 'no inline style/script blocks');
+  });
+
+  test('restaurant demo card: title, label, links, buttons, image files served', async () => {
+    const html = await (await fetch(A + '/')).text();
+    const card = html.match(/<article class="card demo-card">[\s\S]*?<\/article>/)[0];
+    assert.ok(card.includes('<h3>Restaurant on WhatsApp</h3>'));
+    assert.ok(card.includes('<span class="tag-fictional">Fictional restaurant - not a real client</span>'));
+    const gymH = html.indexOf('<h2 id="demo-h">Try it yourself: IronPulse Fitness</h2>');
+    assert.ok(gymH !== -1 && html.indexOf('Fictional restaurant - not a real client') > gymH, 'gym heading present, restaurant label after it');
+    assert.ok(/href="https:\/\/swad-sangam-restaurant-demo\.onrender\.com\/whatsapp-demo" rel="noopener">Try customer chat /.test(card), 'customer link');
+    assert.ok(/href="https:\/\/swad-sangam-restaurant-demo\.onrender\.com\/owner" rel="noopener">See owner dashboard /.test(card), 'owner link');
+    for (const [f, type] of [['/img/restaurant-demo-desktop.png', 'image/png'], ['/img/restaurant-demo-desktop.webp', 'image/webp']]) {
+      const res = await fetch(A + f);
+      assert.strictEqual(res.status, 200, f);
+      assert.strictEqual(res.headers.get('content-type'), type, f);
+    }
   });
 
   test('/privacy, /robots.txt, /sitemap.xml, /health, 404', async () => {

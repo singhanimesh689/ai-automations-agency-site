@@ -188,6 +188,12 @@ main:focus { outline: none; }
 .demo-grid p:last-child { margin: 0; }
 .shots { display: grid; gap: var(--s5); margin-top: var(--s6); grid-template-columns: 1fr; }
 @media (min-width: 720px) { .shots { grid-template-columns: 2fr 2fr 1fr 1fr; align-items: start; } }
+.demo-card { display: grid; gap: var(--s6); align-items: center; margin-top: var(--s6); }
+.demo-card h4 { font-size: 16px; margin: var(--s4) 0 var(--s3); }
+.demo-card .cta-row { margin-top: 0; }
+.demo-card p:last-child { margin: 0; }
+.demo-card img { border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--shadow-sm); }
+@media (min-width: 900px) { .demo-card { grid-template-columns: 1fr 1.2fr; } }
 .shot { margin: 0; }
 .shot img { border: 1px solid var(--line); border-radius: var(--r-sm); box-shadow: var(--shadow-sm); }
 .shot figcaption { font-size: .85rem; color: var(--muted); margin-top: 8px; }

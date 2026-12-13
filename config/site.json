@@ -37,6 +37,11 @@
     "webUrl": "https://ironpulse-gym-demo.onrender.com",
     "whatsappUrl": "https://ironpulse-gym-demo.onrender.com/whatsapp-demo"
   },
+  "restaurantDemo": {
+    "name": "Swad Sangam Family Restaurant",
+    "customerUrl": "https://swad-sangam-restaurant-demo.onrender.com/whatsapp-demo",
+    "ownerUrl": "https://swad-sangam-restaurant-demo.onrender.com/owner"
+  },
   "languages": [
     "English",
     "Hindi",
